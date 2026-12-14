@@ -297,7 +297,7 @@ border:1px solid color-mix(in srgb,var(--ac,var(--gold)) 50%,transparent);box-sh
 .lgw select{font:inherit;font-size:13px;padding:5px 4px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;max-width:140px;cursor:pointer}
 .lgw select:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
 .lkw .c,.lkw .o{white-space:nowrap}
-html[lang=ja] *,html[lang=ko] *,html[lang=zh-CN] *{letter-spacing:normal!important}
+html[lang=ja] *,html[lang=ko] *,html[lang=zh-CN] *,html[lang=zh-TW] *{letter-spacing:normal!important}
 html[lang=ja] body,html[lang=ko] body,html[lang=de] body{overflow-wrap:break-word}
 @media (max-width:520px){.lgw{margin-left:2px;gap:0}.lgw svg{display:none}.lgw select{font-size:12px;padding:5px 5px;max-width:60px;-webkit-appearance:none;appearance:none;text-align:center}}
 @media (max-width:520px){.tn a{padding:14px 4px}}
@@ -466,7 +466,7 @@ html[lang=ja] body,html[lang=ko] body,html[lang=de] body{overflow-wrap:break-wor
 .trf.min .tro svg{width:26px;height:26px}
 .tro svg{width:22px;height:22px}
 
-@media (max-width:520px){html[lang=zh-CN] .lgw select{min-width:0;padding-left:3px;padding-right:3px;font-size:12px}}
+@media (max-width:520px){html[lang=zh-CN] .lgw select,html[lang=zh-TW] .lgw select{min-width:0;padding-left:3px;padding-right:3px;font-size:12px}}
 @media (min-width:381px) and (max-width:470px){.brand{font-size:14px}.tdc{margin-left:10px}.bsep{margin:0 6px}}
 
 /* ===== right-to-left (Arabic) ===== */

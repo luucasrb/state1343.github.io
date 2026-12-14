@@ -427,3 +427,12 @@ html[lang=ja] body,html[lang=ko] body,html[lang=de] body{overflow-wrap:break-wor
 .gds b{font-size:16px}.gds p{margin:4px 0 0;font-size:14px;color:var(--muted)}
 .gdb{margin-top:12px;font-size:15px;line-height:1.55}
 .gdb p{margin:0 0 8px}
+
+/* agenda: next event */
+.agr.agnx{background:color-mix(in srgb,var(--gold) 16%,transparent);box-shadow:inset 4px 0 0 var(--gold)}
+.agr.agnx .agt{color:var(--gold)}
+.agnb{grid-column:2/4;justify-self:start;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:var(--gold);color:#1a1200}
+.agr.agnx.hot{background:color-mix(in srgb,#E5302A 14%,transparent);box-shadow:inset 4px 0 0 #E5302A}
+.agr.agnx.hot .agt{color:#E5302A}
+.agr.agnx.hot .agnb{background:#E5302A;color:#fff;animation:tcpulse 1.6s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.agr.agnx.hot .agnb{animation:none}}

@@ -268,7 +268,7 @@ var TZ='auto',TZL=[['auto','My device time'],['UTC','UTC'],['America/Sao_Paulo',
 try{var tz0=localStorage.getItem('svs-tz');if(tz0&&TZL.some(function(z){return z[0]===tz0;}))TZ=tz0;}catch(e){}
 function buildTz(){var sel=document.getElementById('tz');if(!sel)return;sel.innerHTML=TZL.map(function(z){return '<option value="'+z[0]+'"'+(z[0]===TZ?' selected':'')+'>'+_t(z[1])+'</option>';}).join('');}
 function tzBind(){buildTz();var sel=document.getElementById('tz');if(!sel)return;sel.onchange=function(){TZ=this.value;try{localStorage.setItem('svs-tz',TZ);}catch(e){}tick();renderAgenda();agPos();var n=document.getElementById('tz');if(n)n.focus();};}
-setInterval(function(){tick();if(window.agBadge)agBadge();},1000);
+setInterval(function(){tick();if(window.agBadge)agBadge();if(window.agCd)agCd();},1000);
 var tabs=['clock','history','my','guide','leaders','rally'];
 tabs.forEach(function(id){document.getElementById('t-'+id).onclick=function(){
   tabs.forEach(function(o){var on=o===id;document.getElementById('t-'+o).setAttribute('aria-selected',String(on));document.getElementById(o).hidden=!on;});};});
@@ -327,6 +327,29 @@ function agLoc(day,hm){
     if(dd>1)dd=-1;else if(dd<-1)dd=1;
     return _t('Your time: {t}',{t:lt+(dd>0?' (+1)':(dd<0?' (−1)':''))});}catch(e){return '';}
 }
+function agSlot(){
+  var n=Date.now(),d0=new Date(n),base=Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),d0.getUTCDate()),ts={},best=null;
+  AGO.forEach(function(a){var d=SCH[a];if(d&&d.bt)d.bt.forEach(function(x){ts[x[1]]=1;});});
+  for(var k=-1;k<4;k++){var day=base+k*864e5;if(!btDay(day))continue;
+    Object.keys(ts).forEach(function(t){var p=t.split(':'),at=day+(+p[0])*36e5+(+p[1])*6e4,df=at-n;
+      if(df<=-18e5)return;var live=df<=0;
+      if(!best||(live&&!best.live)||(live===best.live&&at<best.at))best={t:t,at:at,live:live};});}
+  return best;
+}
+function agCdTxt(s){
+  if(!s)return '';var df=s.at-Date.now();
+  if(s.live)return _t('Happening now');
+  if(df<36e5)return _t('Next · starts in {n} min',{n:Math.max(1,Math.ceil(df/6e4))});
+  var m=Math.round(df/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;
+  return _t('Next · in {t}',{t:(d?d+'d ':'')+(d||h?h+'h ':'')+(d?'':mm+'m')});
+}
+function agCd(){
+  var p=document.getElementById('agp');if(!p||p.hidden)return;
+  var s=agSlot(),r=p.querySelector('.agr.agnx');
+  if(!s||!r||r.getAttribute('data-t')!==s.t||r.classList.contains('live')!==s.live){renderAgenda();return;}
+  var hot=s.live||s.at-Date.now()<36e5;if(r.classList.contains('hot')!==hot)r.classList.toggle('hot',hot);
+  var c=r.querySelector('.agnb');var x=agCdTxt(s);if(c.textContent!==x)c.textContent=x;
+}
 function renderAgenda(){
   var el=document.getElementById('agp'),nx=agNext(),by={};
   AGO.forEach(function(a){var d=SCH[a];if(d&&d.bt)d.bt.forEach(function(x){(by[x[1]]=by[x[1]]||[]).push(a);});});
@@ -335,7 +358,8 @@ function renderAgenda(){
   h+='<p class="agn">'+_t('Bear Trap happens every two days (UTC).')+'</p>';
   h+='<div class="ags">'+(nx.today?_t('Today is a Bear Trap day.'):_t('Next Bear Trap day: {d}',{d:dfm(nx.t)}))+'</div>';
   h+='<div class="tzr"><label for="tz">'+_t('Show my time in')+'</label><select id="tz" data-dyn></select></div>';
-  h+=ts.map(function(t){return '<div class="agr"><b class="agt">'+t+'</b><div class="agch">'+by[t].map(function(a){return '<span class="agc'+(a==='GRU'||a==='X43'?' lt':'')+'" style="--c:'+AGC[a]+'">'+a+'</span>';}).join('')+'</div>'+'<button type="button" class="ecal" data-cal="slot|'+t+'" aria-label="'+_t('Add {t} UTC to calendar',{t:t})+'" title="'+_t('Add to calendar')+'">'+CPL+'</button>'+(agLoc(nx.t,t)?'<div class="agl">'+agLoc(nx.t,t)+'</div>':'')+'</div>';}).join('');
+  var sl=agSlot(),hot=sl&&(sl.live||sl.at-Date.now()<36e5);
+  h+=ts.map(function(t){var nx1=sl&&sl.t===t;return '<div class="agr'+(nx1?' agnx'+(hot?' hot':'')+(sl.live?' live':''):'')+'" data-t="'+t+'"><b class="agt">'+t+'</b><div class="agch">'+by[t].map(function(a){return '<span class="agc'+(a==='GRU'||a==='X43'?' lt':'')+'" style="--c:'+AGC[a]+'">'+a+'</span>';}).join('')+'</div>'+'<button type="button" class="ecal" data-cal="slot|'+t+'" aria-label="'+_t('Add {t} UTC to calendar',{t:t})+'" title="'+_t('Add to calendar')+'">'+CPL+'</button>'+(nx1?'<div class="agnb" aria-live="polite">'+agCdTxt(sl)+'</div>':'')+(agLoc(nx1?new Date(sl.at).setUTCHours(0,0,0,0):nx.t,t)?'<div class="agl">'+agLoc(nx1?new Date(sl.at).setUTCHours(0,0,0,0):nx.t,t)+'</div>':'')+'</div>';}).join('');
   if(miss.length)h+='<p class="agf">'+_t('Times coming soon: {list}',{list:miss.join(', ')})+'</p>';
   el.innerHTML=h;tzBind();el.setAttribute('aria-label',_t('Bear Trap schedule (UTC)'));
   document.getElementById('agx').onclick=function(){agToggle(false,true);};

@@ -194,5 +194,8 @@ window.I18N_ROWS=[
 ["Bear Trap starts in 15 minutes.", "Der Bear Trap beginnt in 15 Minuten.", "Bear Trap이 15분 후에 시작됩니다.", "Bear Trapは15分後に開始します。", "O Bear Trap começa em 15 minutos.", "Bear Trap zaczyna się za 15 minut.", "Le Bear Trap commence dans 15 minutes."],
 ["State #1343 · Bear Trap happens every two days (UTC).", "State #1343 · Der Bear Trap findet alle zwei Tage statt (UTC).", "State #1343 · Bear Trap은 이틀마다 열립니다 (UTC).", "State #1343 · Bear Trapは2日に1回開催されます（UTC）。", "State #1343 · O Bear Trap acontece a cada dois dias (UTC).", "State #1343 · Bear Trap odbywa się co dwa dni (UTC).", "State #1343 · Le Bear Trap a lieu tous les deux jours (UTC)."],
 ["Bear Trap starting within the hour or in progress.", "Bear Trap beginnt in weniger als einer Stunde oder läuft bereits.", "Bear Trap이 1시간 이내에 시작되거나 진행 중입니다.", "Bear Trapは1時間以内に開始、または進行中です。", "O Bear Trap começa em menos de 1 hora ou já está em andamento.", "Bear Trap zaczyna się za mniej niż godzinę lub już trwa.", "Le Bear Trap commence dans moins d’une heure ou est en cours."],
-["More details coming soon.","Weitere Details folgen bald.","자세한 내용은 곧 추가됩니다.","詳細は近日追加されます。","Mais detalhes em breve.","Więcej szczegółów wkrótce.","Plus de détails bientôt."]
+["More details coming soon.","Weitere Details folgen bald.","자세한 내용은 곧 추가됩니다.","詳細は近日追加されます。","Mais detalhes em breve.","Więcej szczegółów wkrótce.","Plus de détails bientôt."],
+["Happening now","Läuft gerade","진행 중","開催中","Acontecendo agora","Trwa teraz","En cours"],
+["Next · starts in {n} min","Nächster · beginnt in {n} Min.","다음 · {n}분 후 시작","次 · {n}分後に開始","Próximo · começa em {n} min","Następny · start za {n} min","Prochain · commence dans {n} min"],
+["Next · in {t}","Nächster · in {t}","다음 · {t} 후","次 · {t}後","Próximo · em {t}","Następny · za {t}","Prochain · dans {t}"]
 ];

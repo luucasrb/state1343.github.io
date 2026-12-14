@@ -22,7 +22,11 @@ window.SITE_DATA = {
     startTimeUTC: "12:00",          // horário de início (UTC)
     durationHours: 5,               // duração em horas
     everyDays: 28,                  // intervalo entre batalhas, em dias
-    nextOpponent: ""                // ex.: "S1408". Vazio = "TBD"
+    nextOpponent: "",               // ex.: "S1408". Vazio = "TBD"
+    showDaysBefore: 3,              // no menu de eventos especiais: avisar quando faltar até 3 dias
+    // Batalha do Castelo "in-state" (entre membros do próprio estado). Acontece a cada 4 semanas,
+    // intercalada com a batalha SvS (cross-state) acima, ou seja, uma batalha a cada 2 semanas.
+    inState: { firstDate: "2026-12-19", startTimeUTC: "12:00", durationHours: 5, everyDays: 28 }
   },
 
   /* ---------- Ciclos dos eventos recorrentes (menu de agenda) ----------
@@ -110,6 +114,10 @@ window.SITE_DATA = {
      um evento acontecendo agora ou começando em até "showDaysBefore" dias.
      Eventos que já terminaram somem sozinhos.
 
+     Abas do menu: FDT (type "fdt"), Castle Battle (gerada sozinha a partir de castleBattle),
+     TAL = Tundra Arms League (type "tal") e Transfer (type "transfer").
+     A aba TAL fica com cadeado ("Coming soon") até existir um evento type "tal" aqui.
+
      Evento com fases (as fases começam uma após a outra, a partir de "start"):
        { name: "Frostdragon Tyrant", start: "2026-12-16 00:00",   // UTC
          phases: [ { name: "Alliance Signup", hours: 48, text: "..." }, ... ] }
@@ -117,7 +125,7 @@ window.SITE_DATA = {
      "alert" (opcional, por fase): acende o ponto vermelho no botão nas últimas
        N horas da fase (ex.: alert: 12). Use alert: "all" para a fase inteira.
 
-     Evento simples (sem fases), por datas:
+     Evento simples (sem fases), por datas ("alert" também funciona aqui):
        { name: "State Transfer", start: "2027-01-03", end: "2027-01-09", text: "..." }
        - Se "end" for só uma data, o evento vai até o FIM desse dia (UTC).
        - Se "end" tiver horário ("2027-01-09 12:00"), termina naquele horário.
@@ -131,6 +139,7 @@ window.SITE_DATA = {
     showDaysBefore: 14,             // mostrar o botão quando faltar até 14 dias
     list: [
       {
+        type: "fdt",                    // fdt, tal ou transfer (define a aba do menu)
         name: "Frostdragon Tyrant",
         start: "2026-12-16 00:00",
         phases: [
@@ -140,6 +149,7 @@ window.SITE_DATA = {
         ]
       },
       {
+        type: "transfer",
         name: "State Transfer",
         transfer: true,                 // mostra a data no botão flutuante "Transfer to #1343"
         start: "2027-01-03",

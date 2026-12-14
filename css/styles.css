@@ -594,3 +594,21 @@ html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #lea
 .agp .agn{margin:2px 0 0}
 @media (max-height:520px){.agfix{position:static;margin:0;padding:0;box-shadow:none}}
 @media (max-width:360px){.agtab{font-size:11px;padding:6px 1px 5px}}
+
+/* ---- event alerts: number badges on the calendar button and on the tabs; every hot row is highlighted ---- */
+#agb.hot::after{display:none}
+.bdg{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#E5302A;color:#fff;border:2px solid var(--panel);font:800 10px/14px 'Inter',sans-serif;text-align:center;font-variant-numeric:tabular-nums;animation:tcpulse 1.6s ease-out infinite;pointer-events:none}
+.agtab .bdg{top:-7px;right:-5px;border-color:var(--panel)}
+[dir=rtl] .bdg{right:auto;left:-6px}
+[dir=rtl] .agtab .bdg{left:-5px}
+.agr.hot{background:color-mix(in srgb,#E5302A 14%,transparent);box-shadow:inset 4px 0 0 #E5302A}
+.agr.hot .agt{color:#E5302A}
+.agr.hot .agnb{background:#E5302A;color:#fff;animation:tcpulse 1.6s ease-out infinite}
+[dir=rtl] .agr.hot{box-shadow:inset -4px 0 0 #E5302A}
+@media (prefers-reduced-motion:reduce){.bdg,.agr.hot .agnb{animation:none}}
+.tcal .bdg,.agtab .bdg{color:#fff}
+
+/* ---- special events: number badge on the button, tabs share the agenda tab style ---- */
+#spb.hot::after{display:none}
+.spp .spnm:empty{display:none}
+.spb.now,.spb.up{white-space:nowrap}

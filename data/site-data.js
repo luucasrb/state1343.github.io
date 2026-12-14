@@ -82,15 +82,15 @@ window.SITE_DATA = {
     BAT: {
       discord: "https://discord.gg/yTjTdqGvvV",
       bearTrap: ["19:00", "01:25"],
-      foundryBattle: ["02:00"],
-      canyonClash: ["02:00"]
+      foundryBattle: ["02:00", "19:00"],
+      canyonClash: ["02:00", "19:00"]
     },
     P4F: {
       discord: "",
       bearTrap: []
     },
     BUR: {
-      discord: "",
+      discord: "https://discord.gg/zJSGh49PJ6",
       bearTrap: ["01:00", "14:00"],
       foundryBattle: ["14:00"],
       canyonClash: ["14:00"],

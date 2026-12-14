@@ -8,7 +8,7 @@ Site estático para o GitHub Pages. Não precisa de servidor nem de build.
 index.html            página (estrutura)
 css/styles.css        visual
 js/app.js             lógica (timers, agenda, alianças, Leaders…)
-js/i18n.js            traduções (EN, DE, KO, JA, PT-BR, PL, FR)
+js/i18n.js            traduções (EN, DE, KO, JA, PT-BR, PL, FR, ZH, ES, AR)
 data/site-data.js     ← DADOS: horários, links do Discord, histórico, adversário
 img/                  imagens (WebP) e ícones
 favicon.ico, apple-touch-icon.png
@@ -49,5 +49,5 @@ Basta abrir o `index.html` com dois cliques. As fontes do Google só carregam co
 
 ## Observações
 
-- As traduções ficam em `js/i18n.js`. Cada linha tem o texto em inglês e as traduções, nesta ordem: EN, DE, KO, JA, PT-BR, PL, FR. O texto em inglês precisa ser idêntico ao da página.
+- As traduções ficam em `js/i18n.js`. Cada linha tem o texto em inglês e as traduções, nesta ordem: EN, DE, KO, JA, PT-BR, PL, FR, ZH, ES, AR. O texto em inglês precisa ser idêntico ao da página.
 - Quando `css/styles.css` ou `js/app.js` mudarem, o número `?v=…` no `index.html` também muda, para os navegadores baixarem a versão nova.

@@ -31,7 +31,7 @@ if(SDERR.length){var sde=document.createElement('div');sde.setAttribute('role','
   sde.textContent='Problem in data/site-data.js: '+SDERR.join(' · ');document.body.insertBefore(sde,document.body.firstChild);if(window.console)console.warn('site-data:',SDERR);}
 
 /* i18n */
-var LNG='en',LI={de:0,ko:1,ja:2,pt:3,pl:4,fr:5},LGS=[['en','English','EN'],['de','Deutsch','DE'],['ko','한국어','KO'],['ja','日本語','JA'],['pt','Português (BR)','PT'],['pl','Polski','PL'],['fr','Français','FR']],LLC={en:'en-GB',de:'de-DE',ko:'ko-KR',ja:'ja-JP',pt:'pt-BR',pl:'pl-PL',fr:'fr-FR'},DIC={};
+var LNG='en',LI={de:0,ko:1,ja:2,pt:3,pl:4,fr:5,zh:6,es:7,ar:8},LGS=[['en','English','EN'],['de','Deutsch','DE'],['ko','한국어','KO'],['ja','日本語','JA'],['pt','Português (BR)','PT'],['pl','Polski','PL'],['fr','Français','FR'],['zh','简体中文','中文'],['es','Español','ES'],['ar','العربية','AR']],LLC={en:'en-GB',de:'de-DE',ko:'ko-KR',ja:'ja-JP',pt:'pt-BR',pl:'pl-PL',fr:'fr-FR',zh:'zh-CN',es:'es-ES',ar:'ar-u-nu-latn'},DIC={};
 (function(){var R=(window.I18N_ROWS||[]);R.forEach(function(r){DIC[r[0]]=r.slice(1);});})();
 try{var l0=localStorage.getItem('svs-lang');if(l0&&LI[l0]!==undefined)LNG=l0;}catch(e){}
 function _t(k,v){var r=k,a=LNG!=='en'&&DIC[k];if(a&&a[LI[LNG]])r=a[LI[LNG]];if(v)r=r.replace(/\{(\w+)\}/g,function(m,n){return v[n]!==undefined?v[n]:m;});return r;}
@@ -460,17 +460,17 @@ b.addEventListener('pointerleave',function(){g.style.setProperty('--px','0px');g
 b.onclick=function(){var open=f.hidden;f.hidden=!open;b.setAttribute('aria-expanded',String(open));b.textContent=_t(open?'Hide stats':'Show stats');if(open&&!fr.src)fr.src=fr.getAttribute('data-src');if(open)f.scrollIntoView({behavior:'smooth',block:'nearest'});};window.stxLb=function(){b.textContent=_t(f.hidden?'Show stats':'Hide stats');fr.title=_t('State 1343 stats on Whiteout Stats');};})();
 renderMy();renderGuide();renderChk();tick();renderAl();renderHist();
 var LGOPEN=false;
-function lgLabels(){var sm=window.matchMedia&&matchMedia('(max-width:1100px)').matches,el=document.getElementById('lng');if(!el.options.length)el.innerHTML=LGS.map(function(g){return '<option value="'+g[0]+'"></option>';}).join('');LGS.forEach(function(g,i){el.options[i].textContent=(sm&&!LGOPEN)?g[2]:g[1];});el.value=LNG;}
+function lgLabels(){var sm=window.matchMedia&&matchMedia('(max-width:1100px)').matches,el=document.getElementById('lng');if(!el.options.length)el.innerHTML=LGS.map(function(g){return '<option value="'+g[0]+'"></option>';}).join('');LGS.forEach(function(g,i){el.options[i].textContent=(sm&&!LGOPEN)?g[2]:g[1];});el.value=LNG;el.setAttribute('aria-label',_t('Language'));}
 function setLang(l,init){
   LNG=l;try{localStorage.setItem('svs-lang',l);}catch(e){}
-  document.documentElement.lang=l==='pt'?'pt-BR':l;
+  document.documentElement.lang=l==='pt'?'pt-BR':(l==='zh'?'zh-CN':l);document.documentElement.dir=l==='ar'?'rtl':'ltr';
   if(!(init&&l==='en'))trTree(document.body);
   buildTz();renderMy();renderGuide();renderChk();renderHist();alNames();
   var box=document.getElementById('ald');if(!box.hidden){var tl=document.querySelector('.alc[aria-pressed=true]');if(tl){box.removeAttribute('data-tag');showAl(tl,true);}}
   if(window.hsLb)hsLb();if(window.stxLb)stxLb();
   var m=document.getElementById('lkm');if(LKMK)m.textContent=_t(LKMK);
   if(LDRAW){var ed=LDE;ldInit(LDRAW);if(ed)ldMode(true);}
-  lgLabels();tick();agBadge();if(!document.getElementById('agp').hidden){renderAgenda();agPos();}
+  lgLabels();tick();agBadge();if(window.trfDraw)trfDraw();if(!document.getElementById('agp').hidden){renderAgenda();agPos();}
 }
 lgLabels();document.getElementById('lng').onchange=function(){setLang(this.value);};
 (function(){var el=document.getElementById('lng');
@@ -502,4 +502,33 @@ window.addEventListener('load',function(){document.querySelectorAll('.hs[data-bg
   dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
   dlg.addEventListener('close',function(){if(last)last.focus();});
   document.getElementById('tables').addEventListener('click',function(e){var b=e.target.closest('button[data-g]');if(b)openG(b);});
+})();
+
+/* floating transfer button */
+(function(){
+  var ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.3" r="2.5" fill="currentColor" stroke="none"/><path d="M13 9v5.6M13 10.2 6.6 4.6M13 10.2l4.6 2.6M13 14.6 9.4 21.2M13 14.6l3.2 6.6" stroke-width="3.1"/></svg>';
+  var w=document.createElement('div');w.className='trf';w.setAttribute('data-dyn','');document.body.appendChild(w);
+  var min=false,open=false;try{min=localStorage.getItem('svs-trf')==='min';}catch(e){}
+  function save(){try{localStorage.setItem('svs-trf',min?'min':'');}catch(e){}}
+  function draw(focusSel){
+    var dc=DC.X43||'';
+    w.className='trf'+(min?' min':'')+(open?' open':'');
+    var h='';
+    if(open)h+='<div class="trp" id="trp" role="dialog" aria-labelledby="trh"><div class="trt"><h3 id="trh">'+_t('Transfer to State #1343')+'</h3><button type="button" class="trx" id="trc" aria-label="'+_t('Close')+'">×</button></div>'+
+      '<p>'+_t('Looking for a new home? State #1343 is a competitive SvS state where every kind of player has a place.')+'</p><ul>'+
+      ['Competitive in SvS, with a plan for every Castle Battle','Mutual support for every kind of member, from casual to veteran','Castle rotation','Forts and Strongholds shared across the NAP'].map(function(x){return '<li>'+_t(x)+'</li>';}).join('')+
+      '</ul><p class="trn">'+_t('Join the X43 Discord for more information and to check availability.')+'</p>'+
+      (dc?'<a class="dc" href="'+dc+'" target="_blank" rel="noopener noreferrer">'+DI+_t('Join {tag} on Discord',{tag:'X43'})+'</a>':'')+'</div>';
+    h+='<div class="trb"><button type="button" class="tro" id="tro" aria-expanded="'+open+'" aria-controls="trp" aria-label="'+_t('Transfer info')+'">'+ICO+'<span>'+_t('Transfer to #1343')+'</span></button>'+
+      (min?'':'<button type="button" class="trm" id="trm" aria-label="'+_t('Hide')+'" title="'+_t('Hide')+'">–</button>')+'</div>';
+    w.innerHTML=h;
+    document.getElementById('tro').onclick=function(){open=!open;if(open&&min){min=false;save();}draw(open?'#trc':'#tro');};
+    var m=document.getElementById('trm');if(m)m.onclick=function(){min=true;open=false;save();draw('#tro');};
+    var c=document.getElementById('trc');if(c)c.onclick=function(){open=false;draw('#tro');};
+    if(focusSel){var f=w.querySelector(focusSel);if(f)f.focus();}
+  }
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open){open=false;draw('#tro');}});
+  document.addEventListener('click',function(e){if(open&&e.target.isConnected&&!w.contains(e.target)){open=false;draw();}});
+  window.trfDraw=function(){draw();};
+  draw();
 })();

@@ -45,7 +45,7 @@ window.SITE_DATA = {
       bearTrap: ["19:00", "20:00"],
       foundryBattle: ["19:00"],
       foundryNote: "Both legions at the same time",
-      canyonClash: ["21:00 (Legion 1)", "19:00 (Legion 2)"]
+      canyonClash: ["21:00", "19:00"]
     },
     ESO: {
       discord: "",
@@ -82,6 +82,19 @@ window.SITE_DATA = {
       discord: "https://discord.gg/fGra62Ut4m",
       bearTrap: []
     }
+  },
+
+  /* ---------- Full guide: detalhes de cada célula ----------
+     Ao clicar em um ícone da tabela, o site mostra o texto daqui.
+     Chave: "tipo|nível|coluna"
+       tipo:   comp (Competitive) ou cas (Casual)
+       nível:  T12 + Skill, T12 Mixed, T11, T10 or less
+       coluna: Castle Defense, Castle Attack, Counter Rally Attack,
+               Turrets Defense, Turrets Attack
+     Use \n para quebrar parágrafo. Sem texto = "More details coming soon."
+     Exemplo:
+       "comp|T12 + Skill|Castle Defense": "Texto aqui.\nSegundo parágrafo."  */
+  guideInfo: {
   },
 
   /* ---------- Histórico de Castle Battles ----------

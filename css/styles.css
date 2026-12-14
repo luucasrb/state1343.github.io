@@ -502,3 +502,63 @@ html[lang=ja] body,html[lang=ko] body,html[lang=de] body{overflow-wrap:break-wor
 [dir=rtl] .lgw{margin-left:0;margin-right:6px}
 html[lang=ar] *{letter-spacing:normal!important}
 @media (max-width:340px){#t-leaders .lkw{font-size:0;gap:0;padding:2px 4px}#t-leaders .lkw svg{margin:0}}
+
+/* ---- special events menu ---- */
+.tcal[hidden]{display:none}
+.tsp{background:var(--ice);color:var(--panel)}
+.tsp:focus-visible{outline-color:var(--gold)}
+.tsp[aria-expanded=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--ice) 45%,transparent)}
+.spp{border-top-color:var(--ice)}
+.spe{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.spet{font-family:'Oswald',sans-serif;font-size:21px;font-weight:600;margin:0 0 2px;color:var(--text)}
+.sph{margin-top:8px;padding:9px 10px 10px 12px;border-radius:10px;border:1px solid var(--line);border-left:4px solid var(--ice);background:var(--panel2)}
+.sph.now{border-left-color:#E0A526;background:color-mix(in srgb,#F4BE4C 26%,var(--panel2))}
+.sph.done{opacity:.6}
+.sphh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.spn{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.spnm{font-size:16px;flex:1;min-width:0}
+.spb{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.spb.up{background:color-mix(in srgb,var(--ice) 22%,var(--panel));color:var(--text);border:1px solid var(--ice)}
+.spb.now{background:#F4BE4C;color:#1a1200}
+.spb.done{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+.spd{font-size:13.5px;margin:6px 0 4px}
+.spts{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12.5px;margin-top:6px}
+.spts span{font-weight:700;color:var(--muted)}
+.spts b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.spc{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 9px;border-radius:999px}
+.spc.now{background:#F4BE4C;color:#1a1200}
+.spc.up{background:var(--ice);color:var(--panel)}
+[dir=rtl] .sph{border-left:1px solid var(--line);border-right:4px solid var(--ice)}
+[dir=rtl] .sph.now{border-right-color:#E0A526}
+
+.sph.hot{border-left-color:#E5302A;box-shadow:inset 0 0 0 1px #E5302A}
+[dir=rtl] .sph.hot{border-left-color:var(--line);border-right-color:#E5302A}
+
+.tro span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:start}
+.tro small{font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:none;opacity:.85}
+.trp .trd{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#F4BE4C 28%,var(--panel2));border-left:4px solid #E0A526;font-weight:700;font-size:14px}
+.trp .trd small{font-weight:600;color:var(--muted)}
+[dir=rtl] .trp .trd{border-left:0;border-right:4px solid #E0A526}
+
+/* ---- phones: two-line top bar (row 1: name + language, row 2: buttons + menu) ---- */
+@media (max-width:520px){
+  .tb-in{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:0 12px}
+  .tb-in::before{content:"";order:3;flex:0 0 100%;height:1px;background:var(--line);opacity:.7}
+  .brand{display:contents}
+  .bl{order:1;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.35em;font-family:'Oswald',sans-serif;font-weight:700;font-size:21px;letter-spacing:.04em;text-transform:uppercase;color:var(--text);text-decoration:none;padding:8px 0;white-space:nowrap}
+  .bl .pill{font-size:.82em}
+  .lgw{order:2;margin:0}
+  .lgw select{height:36px}
+  .tdc,.bsep,.tcal{order:4}
+  .tdc{margin:0}.bsep{margin:0}
+  .tdc,.tcal{width:36px;height:36px}
+  .tdc svg,.tcal svg{width:20px;height:20px}
+  .tn{order:5;margin-inline-start:auto}
+  .tn a{min-height:44px}
+  .agp{max-height:calc(100vh - 116px)}
+}
+
+/* ---- Discord button: blinking ring (replaces the spinning ring) ---- */
+.tdc::before{background:none;-webkit-mask:none;mask:none;border:2.5px solid #8E98FF;box-sizing:border-box;animation:tdblink 1.5s ease-in-out infinite}
+@keyframes tdblink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.12;transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.tdc::before{animation:none;opacity:.9}}

@@ -97,6 +97,50 @@ window.SITE_DATA = {
   guideInfo: {
   },
 
+  /* ---------- Eventos especiais ----------
+     O botão de eventos especiais (ao lado do calendário) só aparece se houver
+     um evento acontecendo agora ou começando em até "showDaysBefore" dias.
+     Eventos que já terminaram somem sozinhos.
+
+     Evento com fases (as fases começam uma após a outra, a partir de "start"):
+       { name: "Frostdragon Tyrant", start: "2026-12-16 00:00",   // UTC
+         phases: [ { name: "Alliance Signup", hours: 48, text: "..." }, ... ] }
+
+     "alert" (opcional, por fase): acende o ponto vermelho no botão nas últimas
+       N horas da fase (ex.: alert: 12). Use alert: "all" para a fase inteira.
+
+     Evento simples (sem fases), por datas:
+       { name: "State Transfer", start: "2027-01-03", end: "2027-01-09", text: "..." }
+       - Se "end" for só uma data, o evento vai até o FIM desse dia (UTC).
+       - Se "end" tiver horário ("2027-01-09 12:00"), termina naquele horário.
+
+     transfer: true (opcional): marca o evento como janela de transferência; a data aparece
+       no botão flutuante "Transfer to #1343" enquanto o evento não terminar.
+
+     Os textos ("text") em inglês já têm tradução pronta nos 11 idiomas.
+     Se você escrever um texto novo, ele aparece em inglês em todos os idiomas. */
+  specialEvents: {
+    showDaysBefore: 14,             // mostrar o botão quando faltar até 14 dias
+    list: [
+      {
+        name: "Frostdragon Tyrant",
+        start: "2026-12-16 00:00",
+        phases: [
+          { name: "Alliance Signup",     hours: 48, alert: 12, text: "Members who want to take part must be in the alliance when this phase ends." },
+          { name: "Combatant Dispatch",  hours: 48, alert: 12, text: "Pre-registered members must still be in the alliance when this phase ends to be assigned as combatants." },
+          { name: "Eve of Battle",       hours: 59, alert: "all", text: "Everyone must donate chests to complete the buffs mission." }
+        ]
+      },
+      {
+        name: "State Transfer",
+        transfer: true,                 // mostra a data no botão flutuante "Transfer to #1343"
+        start: "2027-01-03",
+        end: "2027-01-09",
+        text: "Transfers between states are possible during this window."
+      }
+    ]
+  },
+
   /* ---------- Histórico de Castle Battles ----------
      result: "conquered" (vencemos tudo), "repelled" (vencemos a preparação,
      perdemos a batalha) ou "lost" (castelo perdido).

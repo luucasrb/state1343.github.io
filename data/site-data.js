@@ -25,17 +25,25 @@ window.SITE_DATA = {
     nextOpponent: ""                // ex.: "S1408". Vazio = "TBD"
   },
 
-  /* ---------- Bear Trap ---------- */
-  bearTrap: {
-    knownEventDate: "2026-12-14"    // qualquer dia em que o Bear Trap acontece (UTC).
-                                    // A partir dele, o site conta dia sim, dia não.
-  },
+  /* ---------- Ciclos dos eventos recorrentes (menu de agenda) ----------
+     knownEventDate: qualquer dia (UTC) em que o evento acontece. A partir dele o
+                     site conta de N em N dias, para frente e para trás.
+     everyDays:      intervalo em dias (2 = dia sim, dia não · 14 = a cada 2 semanas
+                     · 28 = a cada 4 semanas).
+     locked:         true = a aba aparece com cadeado e não abre (ainda sem dados).
+                     Para liberar, troque para false, preencha knownEventDate e
+                     adicione os horários "crazyJoe" em cada aliança. */
+  bearTrap:      { knownEventDate: "2026-12-14", everyDays: 2 },
+  foundryBattle: { knownEventDate: "2026-12-13", everyDays: 14 },   // 13/12 (domingo) e a cada 2 semanas
+  crazyJoe:      { knownEventDate: "",           everyDays: 14, locked: true },
+  canyonClash:   { knownEventDate: "2026-12-26", everyDays: 28 },   // 26/12 (sábado) e a cada 4 semanas
 
   /* ---------- Alianças ----------
      discord:       link de convite (vazio = "coming soon")
      bearTrap:      horários do Bear Trap
      foundryBattle: horários da Foundry Battle (opcional)
      foundryNote:   observação da Foundry Battle (opcional)
+     crazyJoe:      horários do Crazy Joe (opcional; só aparecem quando a aba for liberada)
      canyonClash:   horários do Canyon Clash (opcional)
      canyonNote:    observação do Canyon Clash (opcional)
      Deixe a lista vazia [] ou apague a linha quando não houver horário. */

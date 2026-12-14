@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261214k">
+<link rel="stylesheet" href="css/styles.css?v=20261214n">
 <link rel="preload" as="image" href="img/hero-1.webp" fetchpriority="high">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
@@ -72,10 +72,10 @@
 <div class="tabs" role="tablist" aria-label="Sections">
 <button class="tab" role="tab" id="t-clock" aria-selected="true" aria-controls="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Next battle</button>
 <button class="tab" role="tab" id="t-history" aria-selected="false" aria-controls="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg>Our history</button>
-<button class="tab" role="tab" id="t-my" aria-selected="false" aria-controls="my"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5h12l-3 4 3 4H6"/></svg>My rally</button>
-<button class="tab" role="tab" id="t-guide" aria-selected="false" aria-controls="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>Full guide</button>
-<button class="tab" role="tab" id="t-leaders" aria-selected="false" aria-controls="leaders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>Leaders<span class="lkw"><svg class="c" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.5"/></svg><span class="c">Passcode</span><span class="o">Open</span></span></button>
 <button class="tab" role="tab" id="t-rally" aria-selected="false" aria-controls="rally"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 3h6"/></svg>Rally timer</button>
+<button class="tab" role="tab" id="t-leaders" aria-selected="false" aria-controls="leaders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>Leaders<span class="lkw"><svg class="c" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.5"/></svg><span class="c">Passcode</span><span class="o">Open</span></span></button>
+<button class="tab" role="tab" id="t-my" aria-selected="false" aria-controls="my"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5h12l-3 4 3 4H6"/></svg>My rally<span class="lkw"><svg class="c" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.5"/></svg><span class="c">Passcode</span><span class="o">Open</span></span></button>
+<button class="tab" role="tab" id="t-guide" aria-selected="false" aria-controls="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>Full guide<span class="lkw"><svg class="c" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.5"/></svg><span class="c">Passcode</span><span class="o">Open</span></span></button>
 </div>
 <main>
 <section id="my" role="tabpanel" aria-labelledby="t-my" hidden>
@@ -93,7 +93,7 @@
 </section>
 <section id="leaders" role="tabpanel" aria-labelledby="t-leaders" hidden>
 <div id="lk" class="lock">
-<h2>Leaders</h2>
+<h2 id="lkh" data-dyn>Leaders</h2>
 <p class="lead">This section is for State #1343 members. Enter the passcode to continue.</p>
 <form id="lkf" autocomplete="off">
 <label class="lab" for="lkp">PASSCODE</label>
@@ -155,8 +155,8 @@
 <div class="stx-fr" id="stxf" hidden><iframe title="State 1343 stats on Whiteout Stats" data-src="https://whiteoutstats.com/state/1343" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe></div>
 </section>
 <footer class="ft"><div class="ft-in">© 2026 State #1343. All rights reserved.</div></footer>
-<script src="data/site-data.js?v=20261214k"></script>
-<script src="js/i18n.js?v=20261214k"></script>
-<script src="js/app.js?v=20261214k"></script>
+<script src="data/site-data.js?v=20261214n"></script>
+<script src="js/i18n.js?v=20261214n"></script>
+<script src="js/app.js?v=20261214n"></script>
 </body>
 </html>

@@ -562,3 +562,35 @@ html[lang=ar] *{letter-spacing:normal!important}
 .tdc::before{background:none;-webkit-mask:none;mask:none;border:2.5px solid #8E98FF;box-sizing:border-box;animation:tdblink 1.5s ease-in-out infinite}
 @keyframes tdblink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.12;transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.tdc::before{animation:none;opacity:.9}}
+
+/* ---- Castle Battle menu: 3 columns x 2 rows; row 2 is locked by the passcode ---- */
+.tabs{grid-template-columns:repeat(3,1fr)}
+.tab{flex-direction:column;gap:6px;padding:12px 6px;font-size:17px}
+.tab .lkw{margin:0;font-size:10.5px;padding:1px 6px}
+.tab.unl .lkw{color:var(--ok)}
+.tab.unl .lkw .c{display:none}
+.tab.unl .lkw .o{display:inline}
+@media (max-width:520px){.tab{font-size:14px;gap:4px;padding:10px 3px;letter-spacing:.02em;overflow-wrap:anywhere}.tab svg{width:24px;height:24px}.tab .lkw{font-size:9.5px;padding:0 4px;gap:2px}}
+@media (max-width:340px){.tab{font-size:12.5px}#t-leaders .lkw,.tab .lkw{font-size:9px}}
+html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #leaders>:not(#lk){display:none}
+@media (max-width:400px){#t-leaders{gap:4px;padding:10px 3px}#t-leaders>svg:first-child{width:24px;height:24px}#t-leaders .lkw svg{width:12px;height:12px}}
+@media (max-width:340px){#t-leaders .lkw{gap:2px;padding:0 4px}}
+
+/* ---- event schedule: tabs + fixed header ---- */
+.agfix{position:sticky;top:-14px;z-index:3;background:var(--panel);margin:-14px -14px 4px;padding:14px 14px 0;box-shadow:0 6px 8px -8px rgba(0,0,0,.35)}
+.agfix .tzr{margin:0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.agtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 8px}
+.agtab{position:relative;font:inherit;font-size:12px;font-weight:700;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px 6px;min-width:0;border-radius:10px;border:1px solid var(--line);border-bottom:3px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;text-align:center}
+.agtab span{overflow-wrap:anywhere}
+.agtab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.agtab svg.lki{position:absolute;top:3px;right:3px;width:11px;height:11px;stroke-width:2.4}
+.agtab:hover{color:var(--text)}
+.agtab:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.agtab[aria-selected=true]{color:var(--text);border-color:var(--c);border-bottom-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--panel2))}
+.agtab[aria-selected=true] svg:not(.lki){color:var(--c)}
+.agtab[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.agtab[aria-disabled=true]:hover{color:var(--muted)}
+[dir=rtl] .agtab svg.lki{right:auto;left:3px}
+.agp .agn{margin:2px 0 0}
+@media (max-height:520px){.agfix{position:static;margin:0;padding:0;box-shadow:none}}
+@media (max-width:360px){.agtab{font-size:11px;padding:6px 1px 5px}}

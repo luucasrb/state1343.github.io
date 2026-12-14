@@ -11,7 +11,7 @@ cb:{tab:'Castle Battle',name:'Castle Battle',c:'#F4BE4C',gen:1,i:'<path d="M4 21
 tal:{tab:'TAL',name:'Tundra Arms League',c:'#E5602D',i:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M12 8v6M9 11h6"/>'},
 transfer:{tab:'Transfer',name:'State Transfer',c:'#2DBE8C',i:'<path d="M4 8h14l-3.2-3.2M20 16H6l3.2 3.2"/>'}},
 SPO=['fdt','cb','tal','transfer'],SPA=null,CBI=null,CBW=3,CBP={};
-var EVT={bt:{name:'Bear Trap',tab:'Bear Trap',n:2,a:Date.UTC(2026,11,14),lock:false,c:'#F2A33A'},fb:{name:'Foundry Battle',tab:'Foundry',n:14,a:Date.UTC(2026,11,13),lock:false,c:'#F0583E'},cj:{name:'Crazy Joe',tab:'Crazy Joe',n:14,a:null,lock:true,c:'#A66CFF'},cc:{name:'Canyon Clash',tab:'Canyon',n:28,a:Date.UTC(2026,11,26),lock:false,c:'#3FB6E8'}};
+var EVT={bt:{o:[0],name:'Bear Trap',tab:'Bear Trap',n:2,a:Date.UTC(2026,11,14),lock:false,c:'#F2A33A'},fb:{o:[0],name:'Foundry Battle',tab:'Foundry',n:14,a:Date.UTC(2026,11,13),lock:false,c:'#F0583E'},cj:{o:[0,2],name:'Crazy Joe',tab:'Crazy Joe',n:14,a:Date.UTC(2026,11,15),lock:false,c:'#A66CFF'},cc:{o:[0],name:'Canyon Clash',tab:'Canyon',n:28,a:Date.UTC(2026,11,26),lock:false,c:'#3FB6E8'}};
 if(!SD||typeof SD!=='object'){SDERR.push('the file was not loaded or has a syntax error');SD={};}
 (function(){
   var cb=SD.castleBattle||{},bt=SD.bearTrap||{},al=SD.alliances||{},hi=SD.history||[];
@@ -25,6 +25,7 @@ if(!SD||typeof SD!=='object'){SDERR.push('the file was not loaded or has a synta
     if(c.knownEventDate){var q=sdDate(c.knownEventDate,k[1]+'.knownEventDate');if(q!==null)e.a=q;}
     if(c.everyDays!==undefined){if(+c.everyDays>=1)e.n=Math.round(+c.everyDays);else SDERR.push(k[1]+'.everyDays');}
     if(c.locked!==undefined)e.lock=!!c.locked;
+    if(c.dayOffsets!==undefined){var of=Array.isArray(c.dayOffsets)?c.dayOffsets.map(Number).filter(function(v){return v>=0&&v<e.n&&v%1===0;}):[];if(of.length&&of.length===c.dayOffsets.length){e.o=of.sort(function(x,y){return x-y;});}else SDERR.push(k[1]+'.dayOffsets (whole days from 0 up to everyDays−1, like [0, 2])');}
   });
   Object.keys(al).forEach(function(tag){
     var a=al[tag]||{},o={};SDC[tag]=String(a.discord||'').trim();
@@ -351,31 +352,33 @@ function renderHist(){
 }
 function closeAl(){document.getElementById('ald').hidden=true;Array.prototype.forEach.call(document.querySelectorAll('.alc[role=button]'),function(t){t.setAttribute('aria-pressed','false');});}
 var SCH=SSCH;
-var SC={bt:'#F2A33A',fb:'#F0583E',cc:'#3FB6E8'};
+var SC={bt:'#F2A33A',fb:'#F0583E',cc:'#3FB6E8',cj:'#A66CFF'};
 var SI={bt:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.8" cy="10.4" r="1.9"/><circle cx="9.4" cy="6.4" r="1.9"/><circle cx="14.6" cy="6.4" r="1.9"/><circle cx="18.2" cy="10.4" r="1.9"/></svg>',
 fb:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7.5" width="14" height="6" rx="2.2" transform="rotate(-20 9.5 10.5)"/><path d="M14.2 4.6l2.8 5.6"/><circle cx="11.5" cy="17" r="3.8"/><circle cx="11.5" cy="17" r=".6"/><circle cx="20.6" cy="5.2" r="1.2"/></svg>',
 cc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20 8 8.5l3 5 2.2-3.5L21.5 20z"/><path d="M8 8.5 9.6 5M14.5 4l-1 2.5"/></svg>'};
 function schHtml(tag){
   var d=SCH[tag];
   if(!d)return '<p class="note">'+_t('Event times coming soon')+'</p>';
-  var ev=[['bt','Bear Trap',0],['fb','Foundry Battle',1],['cc','Canyon Clash',1]];
+  var ev=[['bt','Bear Trap',0],['fb','Foundry Battle',1],['cc','Canyon Clash',1],['cj','Crazy Joe',0]];
   var rows=ev.map(function(e){
     var it=d[e[0]];if(!it)return '';
     return '<div class="se" style="--ec:'+SC[e[0]]+'">'+SI[e[0]]+'<div class="sn2">'+e[1]+'</div><div class="tm">'+it.map(function(x){return '<span>'+(x[0]?'<small>'+_t(x[0])+'</small>':'')+x[1]+'</span>';}).join('')+'</div>'+(d[e[0]+'n']?'<div class="nt">'+_t(d[e[0]+'n'])+'</div>':'')+'<button type="button" class="ecal" data-cal="alliance|'+tag+'|'+e[0]+'">'+CPL+_t('Add to calendar')+'</button>'+'</div>';});
-  return '<div class="sch"><h4>'+_t('Event times (UTC)')+'</h4>'+rows[0]+'<div class="se2">'+rows[1]+rows[2]+'</div></div>';
+  return '<div class="sch"><h4>'+_t('Event times (UTC)')+'</h4>'+rows[0]+'<div class="se2">'+rows[1]+rows[2]+'</div>'+rows[3]+'</div>';
 }
 var AGO=['WLF','ESO','GRU','KOR','BAT','P4F','BUR','X43'],AGC={WLF:'#7C93B8',ESO:'#FF4B3A',GRU:'#F5C400',KOR:'#2F6FDE',BAT:'#8B5CF6',P4F:'#DC143C',BUR:'#B07D4F',X43:'#E0A82E'};
 var EVO=['bt','fb','cj','cc'],AGT='bt';
 SI.cj='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 0 0-7 7c0 2.4 1.2 4.3 3 5.5V19a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-3.5c1.8-1.2 3-3.1 3-5.5a7 7 0 0 0-7-7z"/><circle cx="9" cy="10.5" r="1.4"/><circle cx="15" cy="10.5" r="1.4"/><path d="M10.5 20v-2M13.5 20v-2"/></svg>';
 var LKI='<svg class="lki" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-function evDay(t,d){var e=EVT[t];if(e.a===null)return false;return (((Math.round((d-e.a)/864e5))%e.n)+e.n)%e.n===0;}
+function evDay(t,d){return evRound(t,d)>0;}
+function evRound(t,d){var e=EVT[t];if(e.a===null)return 0;var k=Math.round((d-e.a)/864e5);for(var i=0;i<e.o.length;i++)if((((k-e.o[i])%e.n)+e.n)%e.n===0)return i+1;return 0;}
 function evOn(t){return !EVT[t].lock&&EVT[t].a!==null;}
 function evNote(t,full){
   var e=EVT[t],p=full?'State #1343 · ':'',v={e:e.name,n:e.n};
+  var two=e.o.length===2?' '+_t('Two rounds, {n} days apart.',{n:e.o[1]-e.o[0]}):'';
   if(t==='bt'&&e.n===2)return _t(p+'Bear Trap happens every two days (UTC).');
-  return _t(p+(e.n===14?'{e} happens every two weeks (UTC).':(e.n===28?'{e} happens every four weeks (UTC).':'{e} happens every {n} days (UTC).')),v);
+  return _t(p+(e.n===14?'{e} happens every two weeks (UTC).':(e.n===28?'{e} happens every four weeks (UTC).':'{e} happens every {n} days (UTC).')),v)+two;
 }
-function agNext(t){t=t||'bt';var e=EVT[t],n=new Date(),d=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()),k=0;while(!evDay(t,d)&&k<=e.n){d+=864e5;k++;}return {t:d,today:k===0};}
+function agNext(t){t=t||'bt';var e=EVT[t],n=new Date(),d=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()),k=0;while(!evDay(t,d)&&k<=e.n){d+=864e5;k++;}return {t:d,today:k===0,r:evRound(t,d)};}
 function agLoc(day,hm){
   if(TZ==='UTC')return '';
   var p=hm.split(':'),at=day+(+p[0])*36e5+(+p[1])*6e4,tzv=TZ==='auto'?undefined:TZ;
@@ -421,7 +424,7 @@ function renderAgenda(){
     return '<button type="button" role="tab" class="agtab" id="agt-'+k+'" data-et="'+k+'" aria-selected="'+on+'" aria-controls="agtp" tabindex="'+(on?0:-1)+'"'+(lk?' aria-disabled="true" title="'+_t('Coming soon')+'"':'')+' style="--c:'+q.c+'">'+SI[k]+'<span>'+q.tab+'</span>'+(lk?LKI:'')+'</button>';}).join('')+'</div>';
   setTimeout(agBadge,0);
   h+='<p class="agn">'+evNote(t,false)+'</p>';
-  h+='<div class="ags">'+(nx.today?_t('Today is a {e} day.',{e:e.name}):_t('Next {e} day: {d}',{e:e.name,d:dfm(nx.t)}))+'</div>';
+  h+='<div class="ags">'+(nx.today?_t('Today is a {e} day.',{e:e.name}):_t('Next {e} day: {d}',{e:e.name,d:dfm(nx.t)}))+(e.o.length>1&&nx.r?' · '+_t('Round {n}',{n:nx.r}):'')+'</div>';
   h+='<div class="tzr"><label for="tz">'+_t('Show my time in')+'</label><select id="tz" data-dyn></select></div></div>';
   h+='<div id="agtp" role="tabpanel" aria-labelledby="agt-'+t+'">';
   var sl=agSlot(t),oc=agOccs(t),nw=Date.now();
@@ -464,14 +467,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!document.g
 document.addEventListener('click',function(e){var p=document.getElementById('agp');if(p.hidden)return;if(e.target.isConnected&&!e.target.closest('#agp')&&!e.target.closest('#agb')&&!e.target.closest('a[download]'))agToggle(false);});
 var CPL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg>';
 function icsEsc(x){return String(x).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function evNextO(t,i){var e=EVT[t],n=new Date(),d=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()),k=0;
+  while(k<=e.n+2){var q=Math.round((d-e.a)/864e5);if((((q-e.o[i])%e.n)+e.n)%e.n===0)return d;d+=864e5;k++;}return d;}
 function icsDl(name,evs,t){
-  var e=EVT[t],nx=agNext(t),z=function(n){return (n<10?'0':'')+n;},st=new Date(),ds=st.getUTCFullYear()+z(st.getUTCMonth()+1)+z(st.getUTCDate())+'T'+z(st.getUTCHours())+z(st.getUTCMinutes())+z(st.getUTCSeconds())+'Z';
+  var e=EVT[t],z=function(n){return (n<10?'0':'')+n;},st=new Date(),ds=st.getUTCFullYear()+z(st.getUTCMonth()+1)+z(st.getUTCDate())+'T'+z(st.getUTCHours())+z(st.getUTCMinutes())+z(st.getUTCSeconds())+'Z',multi=e.o.length>1;
   var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//State 1343//Event Agenda//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
-  evs.forEach(function(x){
-    var p=x.t.split(':'),a=new Date(nx.t+(+p[0])*36e5+(+p[1])*6e4),b=new Date(a.getTime()+18e5),f=function(q){return q.getUTCFullYear()+z(q.getUTCMonth()+1)+z(q.getUTCDate())+'T'+z(q.getUTCHours())+z(q.getUTCMinutes())+'00Z';};
-    L.push('BEGIN:VEVENT','UID:'+t+'-'+x.k+'-'+x.t.replace(':','')+'@state1343.com','DTSTAMP:'+ds,'DTSTART:'+f(a),'DTEND:'+f(b),'RRULE:FREQ=DAILY;INTERVAL='+e.n,'SUMMARY:'+icsEsc(x.s),'DESCRIPTION:'+icsEsc(x.d),
+  evs.forEach(function(x){e.o.forEach(function(off,ri){
+    var day=multi?evNextO(t,ri):agNext(t).t,p=x.t.split(':'),a=new Date(day+(+p[0])*36e5+(+p[1])*6e4),b=new Date(a.getTime()+18e5),f=function(q){return q.getUTCFullYear()+z(q.getUTCMonth()+1)+z(q.getUTCDate())+'T'+z(q.getUTCHours())+z(q.getUTCMinutes())+'00Z';};
+    L.push('BEGIN:VEVENT','UID:'+t+'-'+x.k+'-'+x.t.replace(':','')+(multi?'-r'+(ri+1):'')+'@state1343.com','DTSTAMP:'+ds,'DTSTART:'+f(a),'DTEND:'+f(b),'RRULE:FREQ=DAILY;INTERVAL='+e.n,'SUMMARY:'+icsEsc(x.s+(multi?' – '+_t('Round {n}',{n:ri+1}):'')),'DESCRIPTION:'+icsEsc(x.d),
       'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(_t('{e} starts in 15 minutes.',{e:e.name})),'TRIGGER:-PT15M','END:VALARM','END:VEVENT');
-  });
+  });});
   L.push('END:VCALENDAR');
   var blob=new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);

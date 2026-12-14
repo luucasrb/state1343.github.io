@@ -37,12 +37,12 @@ window.SITE_DATA = {
                      site conta de N em N dias, para frente e para trás.
      everyDays:      intervalo em dias (2 = dia sim, dia não · 14 = a cada 2 semanas
                      · 28 = a cada 4 semanas).
-     locked:         true = a aba aparece com cadeado e não abre (ainda sem dados).
-                     Para liberar, troque para false, preencha knownEventDate e
-                     adicione os horários "crazyJoe" em cada aliança. */
+     dayOffsets:     (opcional) dias extras dentro de cada ciclo. [0, 2] = o evento
+                     acontece no dia da data e 2 dias depois (rounds 1 e 2).
+     locked:         true = a aba aparece com cadeado e não abre (sem dados ainda). */
   bearTrap:      { knownEventDate: "2026-12-14", everyDays: 2 },
   foundryBattle: { knownEventDate: "2026-12-13", everyDays: 14 },   // 13/12 (domingo) e a cada 2 semanas
-  crazyJoe:      { knownEventDate: "",           everyDays: 14, locked: true },
+  crazyJoe:      { knownEventDate: "2026-12-15", everyDays: 14, dayOffsets: [0, 2] },   // round 1 em 15/12; round 2 dois dias depois (17/12); repete a cada 2 semanas
   canyonClash:   { knownEventDate: "2026-12-26", everyDays: 28 },   // 26/12 (sábado) e a cada 4 semanas
 
   /* ---------- Alianças ----------
@@ -60,7 +60,8 @@ window.SITE_DATA = {
       bearTrap: ["19:00", "20:00"],
       foundryBattle: ["19:00"],
       foundryNote: "Both legions at the same time",
-      canyonClash: ["21:00", "19:00"]
+      canyonClash: ["21:00", "19:00"],
+      crazyJoe: ["19:30"]
     },
     ESO: {
       discord: "",
@@ -70,7 +71,8 @@ window.SITE_DATA = {
       discord: "https://discord.gg/2da8h7X3vV",
       bearTrap: ["19:00", "23:00"],
       foundryBattle: ["19:00"],
-      canyonClash: ["19:00"]
+      canyonClash: ["19:00"],
+      crazyJoe: ["20:00"]
     },
     KOR: {
       discord: "",
@@ -91,11 +93,13 @@ window.SITE_DATA = {
       discord: "",
       bearTrap: ["01:00", "14:00"],
       foundryBattle: ["14:00"],
-      canyonClash: ["14:00"]
+      canyonClash: ["14:00"],
+      crazyJoe: ["14:00"]
     },
     X43: {
       discord: "https://discord.gg/fGra62Ut4m",
-      bearTrap: []
+      bearTrap: [],
+      crazyJoe: ["18:00"]
     }
   },
 

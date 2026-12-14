@@ -612,3 +612,6 @@ html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #lea
 #spb.hot::after{display:none}
 .spp .spnm:empty{display:none}
 .spb.now,.spb.up{white-space:nowrap}
+
+.spts .tbd{font-style:normal;font-weight:600;color:var(--muted)}
+.spts b .agc{display:inline-block}

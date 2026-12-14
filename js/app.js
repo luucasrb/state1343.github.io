@@ -10,7 +10,7 @@ fdt:{tab:'FDT',name:'Frostdragon Tyrant',c:'#4FB3F5',i:'<path d="M12 2.5v19M4 7.
 cb:{tab:'Castle Battle',name:'Castle Battle',c:'#F4BE4C',gen:1,i:'<path d="M4 21V8.5l2.6 2V6l2.5 2V4h5.8v4l2.5-2v4.5l2.6-2V21z"/><path d="M10 21v-5h4v5"/>'},
 tal:{tab:'TAL',name:'Tundra Arms League',c:'#E5602D',i:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M12 8v6M9 11h6"/>'},
 transfer:{tab:'Transfer',name:'State Transfer',c:'#2DBE8C',i:'<path d="M4 8h14l-3.2-3.2M20 16H6l3.2 3.2"/>'}},
-SPO=['fdt','cb','tal','transfer'],SPA=null,CBI=null,CBW=3;
+SPO=['fdt','cb','tal','transfer'],SPA=null,CBI=null,CBW=3,CBP={};
 var EVT={bt:{name:'Bear Trap',tab:'Bear Trap',n:2,a:Date.UTC(2026,11,14),lock:false,c:'#F2A33A'},fb:{name:'Foundry Battle',tab:'Foundry',n:14,a:Date.UTC(2026,11,13),lock:false,c:'#F0583E'},cj:{name:'Crazy Joe',tab:'Crazy Joe',n:14,a:null,lock:true,c:'#A66CFF'},cc:{name:'Canyon Clash',tab:'Canyon',n:28,a:Date.UTC(2026,11,26),lock:false,c:'#3FB6E8'}};
 if(!SD||typeof SD!=='object'){SDERR.push('the file was not loaded or has a syntax error');SD={};}
 (function(){
@@ -37,6 +37,7 @@ if(!SD||typeof SD!=='object'){SDERR.push('the file was not loaded or has a synta
   var cbi=cb.inState;
   if(cbi&&typeof cbi==='object'&&cbi.firstDate){var cd=sdDate(cbi.firstDate,'castleBattle.inState.firstDate'),ct=sdTime(cbi.startTimeUTC||'12:00','castleBattle.inState.startTimeUTC');
     if(cd!==null&&ct){var cp=ct[1].split(':');CBI={a:cd+(+cp[0])*36e5+(+cp[1])*6e4,n:(+cbi.everyDays>0?+cbi.everyDays:28)*864e5,dur:(+cbi.durationHours>0?+cbi.durationHours:5)*36e5};}}
+  if(cb.president&&typeof cb.president==='object')Object.keys(cb.president).forEach(function(k){if(sdDate(k,'castleBattle.president key')!==null)CBP[k]=String(cb.president[k]||'').trim().toUpperCase();});
   if(cb.showDaysBefore!==undefined){if(+cb.showDaysBefore>=0)CBW=+cb.showDaysBefore;else SDERR.push('castleBattle.showDaysBefore');}
   var se=SD.specialEvents||{};
   if(se.showDaysBefore!==undefined){if(+se.showDaysBefore>=0)SPW=+se.showDaysBefore;else SDERR.push('specialEvents.showDaysBefore');}
@@ -500,7 +501,7 @@ function agBadge(){
 var SPSIG='';
 function cbOccs(){
   var n=Date.now(),lim=n+75*864e5,o=[];
-  function gen(a,cyc,dur,kind){for(var k=Math.max(0,Math.floor((n-dur-a)/cyc));a+k*cyc<=lim;k++){var st=a+k*cyc;if(st+dur>n)o.push({ty:'cb',name:'Castle Battle',kind:kind,s:st,e:st+dur,text:'',ph:[],dOnly:false,tr:false,al:dur+36e5});}}
+  function gen(a,cyc,dur,kind){for(var k=Math.max(0,Math.floor((n-dur-a)/cyc));a+k*cyc<=lim;k++){var st=a+k*cyc;if(st+dur>n)o.push({ty:'cb',name:'Castle Battle',kind:kind,s:st,e:st+dur,text:'',ph:[],dOnly:false,tr:false,al:dur+36e5,p:CBP[new Date(st).toISOString().slice(0,10)]||''});}}
   gen(ANCHOR,CYC,DUR,'svs');
   if(CBI)gen(CBI.a,CBI.n,CBI.dur,'in');
   o.sort(function(x,y){return x.s-y.s;});
@@ -514,7 +515,7 @@ function spSt(x,n){return n<x.s?'up':(n<x.e?'now':'done');}
 function spHot(x,n){return !!x.al&&n>=x.e-x.al&&n<x.e;}
 function spBlocks(t){
   var g=[];
-  if(t==='cb'){var L=spTabEv('cb');if(L.length)g.push({ev:{name:'Castle Battle'},b:L.map(function(ev){return {s:ev.s,e:ev.e,al:ev.al,text:ev.text,o:ev.o,nm:ev.kind==='in'?'In-state battle':'Cross-state battle (SvS)',lbl:'',dOnly:false};})});return g;}
+  if(t==='cb'){var L=spTabEv('cb');if(L.length)g.push({ev:{name:'Castle Battle'},b:L.map(function(ev){return {s:ev.s,e:ev.e,al:ev.al,text:ev.text,o:ev.o,nm:ev.kind==='in'?'In-state battle':'Cross-state battle (SvS)',lbl:'',dOnly:false,pres:true,p:ev.p};})});return g;}
   spTabEv(t).forEach(function(ev){
     if(ev.ph.length)g.push({ev:ev,b:ev.ph.map(function(p,i){return {s:p.s,e:p.e,al:p.al,text:p.text,nm:p.name,lbl:_t('Phase {n}',{n:i+1}),dOnly:false};})});
     else g.push({ev:ev,b:[{s:ev.s,e:ev.e,al:ev.al,text:ev.text,nm:'',lbl:'',dOnly:ev.dOnly}]});
@@ -532,7 +533,7 @@ function spBlk(x,n,cd){
   var h='<div class="sph '+st+(spHot(x,n)?' hot':'')+'">';
   h+='<div class="sphh">'+(x.lbl?'<span class="spn">'+x.lbl+'</span>':'')+(x.nm?'<b class="spnm">'+(x.lbl?x.nm:_t(x.nm))+'</b>':'<span class="spnm"></span>')+'<span class="spb '+st+'">'+_t(SPL[st])+'</span></div>';
   if(x.text)h+='<p class="spd">'+_t(x.text,{o:x.o||''})+'</p>';
-  h+='<div class="spts"><span>UTC</span><b>'+u+'</b><span>'+_t('Your time')+'</span><b>'+spF(x.s,tz)+' – '+spF(x.e,tz)+'</b></div>';
+  h+='<div class="spts"><span>UTC</span><b>'+u+'</b><span>'+_t('Your time')+'</span><b>'+spF(x.s,tz)+' – '+spF(x.e,tz)+'</b>'+(x.pres?'<span>'+_t('Next president')+'</span><b>'+(x.p?'<span class="agc'+(x.p==='GRU'||x.p==='X43'?' lt':'')+'" style="--c:'+(AGC[x.p]||'#7C93B8')+'">'+x.p+'</span>':'<em class="tbd">'+_t('TBD')+'</em>')+'</b>':'')+'</div>';
   if(cd&&st!=='done')h+='<div class="spc '+st+'" data-s="'+x.s+'" data-e="'+x.e+'">'+spCdT(x,n)+'</div>';
   return h+'</div>';
 }

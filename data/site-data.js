@@ -26,7 +26,10 @@ window.SITE_DATA = {
     showDaysBefore: 3,              // no menu de eventos especiais: avisar quando faltar até 3 dias
     // Batalha do Castelo "in-state" (entre membros do próprio estado). Acontece a cada 4 semanas,
     // intercalada com a batalha SvS (cross-state) acima, ou seja, uma batalha a cada 2 semanas.
-    inState: { firstDate: "2026-12-19", startTimeUTC: "12:00", durationHours: 5, everyDays: 28 }
+    inState: { firstDate: "2026-12-19", startTimeUTC: "12:00", durationHours: 5, everyDays: 28 },
+    // Aliança que será presidente do estado em cada batalha (aparece na aba Castle Battle).
+    // Formato: "ANO-MÊS-DIA da batalha": "SIGLA". Sem entrada = "TBD".
+    president: { "2026-12-19": "ESO" }
   },
 
   /* ---------- Ciclos dos eventos recorrentes (menu de agenda) ----------

@@ -143,7 +143,7 @@ window.SITE_DATA = {
      A aba TAL fica com cadeado ("Coming soon") até existir um evento type "tal" aqui.
 
      Evento com fases (as fases começam uma após a outra, a partir de "start"):
-       { name: "Frostdragon Tyrant", start: "2026-12-16 00:00",   // UTC
+       { name: "Frostdragon Tyrant", start: "2026-12-14 00:00",   // UTC
          phases: [ { name: "Alliance Signup", hours: 48, text: "..." }, ... ] }
 
      "alert" (opcional, por fase): acende o ponto vermelho no botão nas últimas
@@ -165,7 +165,7 @@ window.SITE_DATA = {
       {
         type: "fdt",                    // fdt, tal ou transfer (define a aba do menu)
         name: "Frostdragon Tyrant",
-        start: "2026-12-16 00:00",
+        start: "2026-12-14 00:00",
         phases: [
           { name: "Alliance Signup",     hours: 48, alert: 12, text: "Members who want to take part must be in the alliance when this phase ends." },
           { name: "Combatant Dispatch",  hours: 48, alert: 12, text: "Pre-registered members must still be in the alliance when this phase ends to be assigned as combatants." },

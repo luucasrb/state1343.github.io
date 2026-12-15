@@ -536,7 +536,7 @@ var SPL={up:'Upcoming',now:'In progress',done:'Finished'};
 function spBlk(x,n,cd){
   var st=spSt(x,n),tz=TZ==='auto'?undefined:TZ,u=x.dOnly?dfm(x.s)+' – '+dfm(x.e-864e5):spF(x.s,'UTC')+' – '+spF(x.e,'UTC')+' UTC';
   var h='<div class="sph '+st+(spHot(x,n)?' hot':'')+'">';
-  h+='<div class="sphh">'+(x.lbl?'<span class="spn">'+x.lbl+'</span>':'')+(x.nm?'<b class="spnm">'+(x.lbl?x.nm:_t(x.nm))+'</b>':'<span class="spnm"></span>')+'<span class="spb '+st+'">'+_t(SPL[st])+'</span></div>';
+  h+='<div class="sphh">'+(x.lbl?'<span class="spn">'+x.lbl+'</span>':'')+(x.nm?'<b class="spnm">'+_t(x.nm)+'</b>':'<span class="spnm"></span>')+'<span class="spb '+st+'">'+_t(SPL[st])+'</span></div>';
   if(x.text)h+='<p class="spd">'+_t(x.text,{o:x.o||''})+'</p>';
   h+='<div class="spts"><span>UTC</span><b>'+u+'</b><span>'+_t('Your time')+'</span><b>'+spF(x.s,tz)+' – '+spF(x.e,tz)+'</b>'+(x.pres?'<span>'+_t('Next president')+'</span><b>'+(x.p?'<span class="agc'+(x.p==='GRU'||x.p==='X43'?' lt':'')+'" style="--c:'+(AGC[x.p]||'#7C93B8')+'">'+x.p+'</span>':'<em class="tbd">'+_t('TBD')+'</em>')+'</b>':'')+'</div>';
   if(cd&&st!=='done')h+='<div class="spc '+st+'" data-s="'+x.s+'" data-e="'+x.e+'">'+spCdT(x,n)+'</div>';
@@ -556,11 +556,11 @@ function renderSp(){
   var el=document.getElementById('spp'),n=Date.now(),t=spCur(),T=SPT[t];
   var h='<div class="agfix"><div class="agh"><h2>'+_t('Special events')+'</h2><button type="button" class="agx" id="spx" aria-label="'+_t('Close')+'">×</button></div>';
   h+='<div class="agtabs" role="tablist" aria-label="'+_t('Event types')+'">'+SPO.map(function(k){var q=SPT[k],on=k===t,en=spTabOn(k),ever=SPE.some(function(e){return e.ty===k;})||k==='cb';
-    return '<button type="button" role="tab" class="agtab" id="spt-'+k+'" data-et="'+k+'" aria-selected="'+on+'" aria-controls="sptp" tabindex="'+(on?0:-1)+'"'+(en?' title="'+q.name+'"':' aria-disabled="true" title="'+q.name+' – '+_t(ever?'No upcoming events':'Coming soon')+'"')+' style="--c:'+q.c+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+q.i+'</svg><span>'+q.tab+'</span>'+(en?'':LKI)+'</button>';}).join('')+'</div>';
+    return '<button type="button" role="tab" class="agtab" id="spt-'+k+'" data-et="'+k+'" aria-selected="'+on+'" aria-controls="sptp" tabindex="'+(on?0:-1)+'"'+(en?' title="'+_t(q.name)+'"':' aria-disabled="true" title="'+_t(q.name)+' – '+_t(ever?'No upcoming events':'Coming soon')+'"')+' style="--c:'+q.c+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+q.i+'</svg><span'+(_t(q.tab).length>11?' class="lg"':'')+'>'+_t(q.tab)+'</span>'+(en?'':LKI)+'</button>';}).join('')+'</div>';
   h+='<p class="agn">'+_t('Change your time zone in the calendar menu.')+'</p></div>';
   h+='<div id="sptp" role="tabpanel" aria-labelledby="spt-'+t+'">';
   spBlocks(t).forEach(function(g){
-    h+='<section class="spe"><h3 class="spet">'+g.ev.name+'</h3>';
+    h+='<section class="spe"><h3 class="spet">'+_t(g.ev.name)+'</h3>';
     var first=true;g.b.forEach(function(x){var cd=spSt(x,n)!=='done'&&first;if(cd)first=false;h+=spBlk(x,n,cd);});
     h+='</section>';
   });
@@ -600,7 +600,7 @@ function spBadge(){
   var has=spList().length>0,tot=0;
   if(b.hidden===has){b.hidden=!has;if(!has&&!document.getElementById('spp').hidden)spToggle(false);}
   SPO.forEach(function(t){var n=spHotN(t);tot+=n;
-    var tb=document.getElementById('spt-'+t);if(tb){agBdg(tb,n);var l=SPT[t].name+(n?' – '+_t('Starting soon or in progress: {n}',{n:n}):'');if(n){if(tb.getAttribute('aria-label')!==l)tb.setAttribute('aria-label',l);}else tb.removeAttribute('aria-label');}});
+    var tb=document.getElementById('spt-'+t);if(tb){agBdg(tb,n);var l=_t(SPT[t].name)+(n?' – '+_t('Starting soon or in progress: {n}',{n:n}):'');if(n){if(tb.getAttribute('aria-label')!==l)tb.setAttribute('aria-label',l);}else tb.removeAttribute('aria-label');}});
   agBdg(b,tot);if(b.classList.contains('hot')!==(tot>0))b.classList.toggle('hot',tot>0);
   var l=_t('Special events')+(tot?' – '+_t('Starting soon or in progress: {n}',{n:tot}):'');
   if(b.getAttribute('aria-label')!==l){b.setAttribute('aria-label',l);b.setAttribute('title',_t('Special events'));}

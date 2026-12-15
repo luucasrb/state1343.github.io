@@ -582,6 +582,8 @@ html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #lea
 .agtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 8px}
 .agtab{position:relative;font:inherit;font-size:12px;font-weight:700;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px 6px;min-width:0;border-radius:10px;border:1px solid var(--line);border-bottom:3px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;text-align:center}
 .agtab span{overflow-wrap:anywhere}
+.agtab span.lg{font-size:10px;letter-spacing:-.2px}
+@media (max-width:360px){.agtab span.lg{font-size:9px;letter-spacing:-.3px}}
 .agtab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .agtab svg.lki{position:absolute;top:3px;right:3px;width:11px;height:11px;stroke-width:2.4}
 .agtab:hover{color:var(--text)}
@@ -615,3 +617,9 @@ html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #lea
 
 .spts .tbd{font-style:normal;font-weight:600;color:var(--muted)}
 .spts b .agc{display:inline-block}
+
+/* ---- hero title a bit smaller ---- */
+.hero h1{font-size:clamp(40px,10.4vw,90px)}
+#app>div{min-width:0}
+#app h1{overflow-wrap:anywhere}
+@media (max-width:360px){#app h1{font-size:26px}}

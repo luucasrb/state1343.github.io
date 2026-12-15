@@ -253,5 +253,6 @@ window.I18N_ROWS=[
 ["Alliance Signup", "Allianz-Anmeldung", "연맹 등록", "同盟エントリー", "Inscrição da aliança", "Rejestracja sojuszu", "Inscription de l’alliance", "联盟报名", "Inscripción de alianza", "تسجيل التحالف", "聯盟報名"],
 ["Combatant Dispatch", "Entsendung der Kämpfer", "전투원 파견", "参戦依頼", "Envio de combatentes", "Wysyłka bojowników", "Envoi des combattants", "参战者派遣", "Despliegue de combatientes", "إرسال المقاتلين", "參戰者派遣"],
 ["Eve of Battle", "Vorabend der Schlacht", "전투 전야", "決戦前夜", "Véspera da batalha", "Wigilia bitwy", "Veille de la bataille", "战前夕", "Víspera de batalla", "عشية المعركة", "戰前夕"],
-["State #1343", "Staat #1343", "국가 #1343", "王国 #1343", "Estado #1343", "Państwo #1343", "État #1343", "州 #1343", "Estado #1343", "ولاية #1343", "州 #1343"]
+["State #1343", "Staat #1343", "국가 #1343", "王国 #1343", "Estado #1343", "Państwo #1343", "État #1343", "州 #1343", "Estado #1343", "ولاية #1343", "州 #1343"],
+["Joiner Heroes", "Joiner-Helden", "합류 영웅", "参加ヒーロー", "Heróis Joiners", "Bohaterowie Joiner", "Héros Joiners", "加入集结的英雄", "Héroes Joiner", "أبطال الانضمام", "加入集結的英雄"]
 ];

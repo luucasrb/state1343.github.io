@@ -119,7 +119,7 @@ function renderMy(){
   try{localStorage.setItem('svs-my',JSON.stringify({type:type,lv:lv}));}catch(e){}
   var row=M[type][lv];
   document.getElementById('cards').innerHTML=COLS.map(function(c,i){var k=row[i];
-    return '<article class="card s-'+k+'">'+ic(k)+'<div><h3>'+c[0]+tag(c[1])+'</h3><div class="st">'+_t(ST[k][0])+'</div>'+(ST[k][1]?'<p class="ds">'+_t(ST[k][1])+'</p>':'')+'</div></article>';}).join('');
+    return '<article class="card s-'+k+'" role="button" tabindex="0" aria-haspopup="dialog" data-g="'+type+'|'+lv+'|'+i+'|'+k+'">'+ic(k)+'<div><h3>'+c[0]+tag(c[1])+'</h3><div class="st">'+_t(ST[k][0])+'</div>'+(ST[k][1]?'<p class="ds">'+_t(ST[k][1])+'</p>':'')+'</div></article>';}).join('');
 }
 var HB={'Castle':'X43','Counter Rally':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>','Turrets':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V4h2.5v2.5h2.25V4h2.5v2.5h2.25V4H18v4"/><path d="M7 8h10v13H7z"/><path d="M10.5 21v-4a1.5 1.5 0 0 1 3 0v4"/></svg>'};
 var HC={'Castle':'a','Counter Rally':'o','Turrets':'t'};
@@ -680,6 +680,12 @@ window.addEventListener('load',function(){document.querySelectorAll('.hs[data-bg
 (function(){
   var dlg=document.createElement('dialog');dlg.className='gdm';dlg.id='gdm';dlg.setAttribute('data-dyn','');document.body.appendChild(dlg);
   var last=null;
+function joinHtml(kind,k){
+    var jh=(window.SITE_DATA&&SITE_DATA.joinerHeroes)||{},L=jh[kind==='Defense'?'defense':'attack'];
+    if(!L||!L.length)return '';
+    return '<div class="gdj'+(k==='n'?' bl':'')+'"><h4>'+_t('Joiner Heroes')+'</h4><ul'+(k==='n'?' aria-hidden="true"':'')+'>'+L.map(function(x){var id=String(x.id||'').replace(/[^a-z0-9-]/gi,'').toLowerCase(),nm=String(x.name||id).replace(/[<>&"]/g,'');
+      return '<li><img src="img/heroes/128/'+id+'.webp" width="56" height="56" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'"><span>'+nm+'</span></li>';}).join('')+'</ul></div>';
+  }
   function openG(b){
     var v=b.getAttribute('data-g').split('|'),t=v[0],i=+v[1],c=+v[2],k=v[3],col=COLS[c];
     var key=t+'|'+LV[i]+'|'+col[0]+' '+col[1],gi=(window.SITE_DATA&&SITE_DATA.guideInfo)||{},info=gi[key];
@@ -687,7 +693,7 @@ window.addEventListener('load',function(){document.querySelectorAll('.hs[data-bg
     dlg.style.setProperty('--sc',stc);
     dlg.innerHTML='<div class="gdh"><div><div class="gdk">'+_t(TY[t][0])+' · '+_t(LV[i])+'</div><h3>'+col[0]+' <span>'+_t(col[1])+'</span></h3></div><button type="button" class="adx" id="gdx" aria-label="'+_t('Close')+'">×</button></div>'+
       '<div class="gds">'+ic(k)+'<div><b>'+_t(ST[k][0])+'</b>'+(ST[k][1]?'<p>'+_t(ST[k][1])+'</p>':'')+'</div></div>'+
-      '<div class="gdb">'+(info?String(info).split(/\n+/).map(function(p){var d=document.createElement('p');d.textContent=p;return d.outerHTML;}).join(''):'<p class="note">'+_t('More details coming soon.')+'</p>')+'</div>';
+      '<div class="gdb">'+(info?String(info).split(/\n+/).map(function(p){var d=document.createElement('p');d.textContent=p;return d.outerHTML;}).join(''):'<p class="note">'+_t('More details coming soon.')+'</p>')+'</div>'+joinHtml(col[1],k);
     dlg.setAttribute('aria-label',col[0]+' '+_t(col[1])+' · '+_t(LV[i]));
     document.getElementById('gdx').onclick=function(){dlg.close();};
     last=b;
@@ -696,6 +702,9 @@ window.addEventListener('load',function(){document.querySelectorAll('.hs[data-bg
   dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
   dlg.addEventListener('close',function(){if(last)last.focus();});
   document.getElementById('tables').addEventListener('click',function(e){var b=e.target.closest('button[data-g]');if(b)openG(b);});
+  var cd=document.getElementById('cards');
+  cd.addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(b)openG(b);});
+  cd.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var b=e.target.closest('[data-g]');if(b&&b===e.target){e.preventDefault();openG(b);}});
 })();
 
 /* floating transfer button */

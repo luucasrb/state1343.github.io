@@ -113,6 +113,23 @@ window.SITE_DATA = {
      Use \n para quebrar parágrafo. Sem texto = "More details coming soon."
      Exemplo:
        "comp|T12 + Skill|Castle Defense": "Texto aqui.\nSegundo parágrafo."  */
+  /* ---------- Joiner Heroes (aparecem no modal do Full guide) ----------
+     Heróis recomendados para quem entra (joiner) nos rallies.
+     "attack" vale para Castle Attack, Counter Rally e Turrets Attack; "defense" para Castle/Turrets Defense.
+     id = nome do arquivo em img/heroes/128/<id>.webp ; name = nome exibido. */
+  joinerHeroes: {
+    attack: [
+      { id: "mia", name: "Mia" }, { id: "norah", name: "Norah" }, { id: "jessie", name: "Jessie" },
+      { id: "seo-yeon", name: "Seo-yeon" }, { id: "hendrik", name: "Hendrik" }, { id: "reina", name: "Reina" },
+      { id: "rufus", name: "Rufus" }, { id: "blanchette", name: "Blanchette" }
+    ],
+    defense: [
+      { id: "philly", name: "Philly" }, { id: "molly", name: "Molly" }, { id: "gatot", name: "Gatot" },
+      { id: "wuming", name: "Wu Ming" }, { id: "hendrik", name: "Hendrik" }, { id: "patrick", name: "Patrick" },
+      { id: "eleonora", name: "Eleonora" }
+    ]
+  },
+
   guideInfo: {
   },
 

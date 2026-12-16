@@ -819,3 +819,5 @@ html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #lea
 .evsg .bdg{top:-7px}
 .evsg-ag[aria-selected=true],.evsg-sp[aria-selected=true]{color:var(--panel)}
 #agb .bdg{top:auto;bottom:-7px}
+.ft-dc{margin:8px auto 0;max-width:720px;font-size:11.5px;line-height:1.45;opacity:.75}
+footer{padding-bottom:96px!important}

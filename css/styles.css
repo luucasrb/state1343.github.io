@@ -691,7 +691,7 @@ html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #lea
 @media (max-width:360px){.hgl li{width:58px}.hgn{font-size:10.5px}}
 .thg{background:#8E6BE0;color:#fff}
 .thg:focus-visible{outline-color:var(--gold)}
-.hgm{border-top-color:#8E6BE0}
+.hgm{border-top-color:#8E6BE0;width:min(330px,calc(100vw - 16px))}
 .hgm .hga{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
 .hgm .hga b{color:var(--text)}
 .hgm .hgt{gap:8px}

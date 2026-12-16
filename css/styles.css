@@ -821,3 +821,8 @@ html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #lea
 #agb .bdg{top:auto;bottom:-7px}
 .ft-dc{margin:8px auto 0;max-width:720px;font-size:11.5px;line-height:1.45;opacity:.75}
 footer{padding-bottom:96px!important}
+/* calendar icon: alliance badge left, special badge right (same order as the menu) */
+#agb .bdg:not(.bsp){left:-6px;right:auto}
+#agb .bdg.bsp{right:-6px;left:auto}
+[dir=rtl] #agb .bdg:not(.bsp){right:-6px;left:auto}
+[dir=rtl] #agb .bdg.bsp{left:-6px;right:auto}

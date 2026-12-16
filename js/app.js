@@ -433,15 +433,14 @@ function evLabel(){var b=document.getElementById('agb');if(!b)return;var p=[];
   var hot=EVN.ag+EVN.sp>0;if(b.classList.contains('hot')!==hot)b.classList.toggle('hot',hot);}
 function evAria(){var b=document.getElementById('agb');if(!b)return;var o=!document.getElementById('agp').hidden||!document.getElementById('spp').hidden;b.setAttribute('aria-expanded',String(o));}
 function evShow(k,focusTab){
-  try{localStorage.setItem('svs-evt',k);}catch(e){}
   if(k==='sp'&&evSpOn()){spToggle(true);}else{agToggle(true);k='ag';}
   if(focusTab){var p=document.getElementById(k==='sp'?'spp':'agp'),t=p.querySelector('.evsg[data-ev="'+k+'"]');if(t)t.focus();}
 }
 function evOpen(){
   var ag=document.getElementById('agp'),sp=document.getElementById('spp');
   if(!ag.hidden||!sp.hidden){agToggle(false);spToggle(false);evAria();return;}
-  var last='';try{last=localStorage.getItem('svs-evt')||'';}catch(e){}
-  var k=(EVN.sp>0&&evSpOn())?'sp':(last==='sp'&&evSpOn()?'sp':'ag');
+  /* open on Special only when special events are happening and no alliance event is */
+  var k=(EVN.sp>0&&EVN.ag===0&&evSpOn())?'sp':'ag';
   if(k==='sp')spToggle(true);else agToggle(true);
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.evsg');if(!b)return;e.stopPropagation();

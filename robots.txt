@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://state1343.com/sitemap.xml

@@ -744,3 +744,4 @@ html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #lea
 .pet{width:32px;height:32px;border-radius:8px;border-width:1.5px}
 .pet svg{width:20px;height:20px}
 .pets{gap:6px}
+.ft-ab{margin:0 0 6px;font-size:13px}

@@ -223,6 +223,7 @@ window.SITE_DATA = {
   /* ===== Gerações de heróis (menu "Heroes") =====
      stateCreated: data de criação do estado (UTC).
      Cada geração: gen, day (idade do estado em dias em que costuma sair) e heroes.
+     Dias conforme wosheroes.com (dez/2026). Gen 18 (dia 1400) é estimativa: ~90 dias após a 17.
      A data estimada = stateCreated + day. Se souber a data real em que a geração
      saiu no #1343, adicione date: "AAAA-MM-DD" e ela substitui a estimativa.
      Imagens: img/heroes/128/<id>.webp (id = nome em minúsculas, sem espaços).
@@ -234,21 +235,21 @@ window.SITE_DATA = {
       { gen: 1,  day: 0,    heroes: ["Jeronimo", "Molly", "Natalia", "Sergey", "Ling Shuang", "Bahiti", "Jessie", "Zinman", "Jasser", "Gina", { name: "Seo-yoon", id: "seo-yeon" }, "Walis Bokan", "Smith", "Cloris", "Patrick", "Charlie", "Eugene"] },
       { gen: 2,  day: 40,   heroes: ["Flint", "Philly", "Alonso"] },
       { gen: 3,  day: 120,  heroes: ["Logan", "Mia", "Greg"] },
-      { gen: 4,  day: 200,  heroes: ["Ahmose", "Reina", "Lynn"] },
-      { gen: 5,  day: 280,  heroes: ["Hector", "Norah", "Gwen"] },
+      { gen: 4,  day: 195,  heroes: ["Ahmose", "Reina", "Lynn"] },
+      { gen: 5,  day: 270,  heroes: ["Hector", "Norah", "Gwen"] },
       { gen: 6,  day: 360,  heroes: ["Wu Ming", "Renee", "Wayne"] },
       { gen: 7,  day: 440,  heroes: ["Edith", "Gordon", "Bradley"] },
       { gen: 8,  day: 520,  heroes: ["Gatot", "Sonya", "Hendrik"] },
       { gen: 9,  day: 600,  heroes: ["Magnus", "Fred", "Xura"] },
-      { gen: 10, day: 680,  heroes: ["Gregory", "Freya", "Blanchette"] },
-      { gen: 11, day: 760,  heroes: ["Eleonora", "Lloyd", "Rufus"] },
-      { gen: 12, day: 840,  heroes: ["Hervor", "Karol", "Ligeia"] },
-      { gen: 13, day: 920,  heroes: ["Gisela", "Flora", "Vulcanus"] },
-      { gen: 14, day: 1000, heroes: ["Elif", "Dominic", "Cara"] },
-      { gen: 15, day: 1080, heroes: ["Hank", "Estrella", "Viveca"] },
-      { gen: 16, day: 1160, heroes: ["Seigel", "Ursar", "Aisling"] },
-      { gen: 17, day: 1240, heroes: ["Aiden", "Bertha", "Eleanor"] },
-      { gen: 18, day: 1320, heroes: ["Jordan", "Nikola", "Aisha"] }
+      { gen: 10, day: 700,  heroes: ["Gregory", "Freya", "Blanchette"] },
+      { gen: 11, day: 800,  heroes: ["Eleonora", "Lloyd", "Rufus"] },
+      { gen: 12, day: 870,  heroes: ["Hervor", "Karol", "Ligeia"] },
+      { gen: 13, day: 950,  heroes: ["Gisela", "Flora", "Vulcanus"] },
+      { gen: 14, day: 1040, heroes: ["Elif", "Dominic", "Cara"] },
+      { gen: 15, day: 1130, heroes: ["Hank", "Estrella", "Viveca"] },
+      { gen: 16, day: 1220, heroes: ["Seigel", "Ursar", "Aisling"] },
+      { gen: 17, day: 1310, heroes: ["Aiden", "Bertha", "Eleanor"] },
+      { gen: 18, day: 1400, heroes: ["Jordan", "Nikola", "Aisha"] }
     ]
   },
 

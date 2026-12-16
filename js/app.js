@@ -693,7 +693,7 @@ function renderHg(){
   var h='<div class="agh"><h2>'+_t('Heroes')+'</h2><button type="button" class="agx" id="hgx" aria-label="'+_t('Close')+'">×</button></div>';
   if(c0!==null)h+='<p class="hga">'+_t('State age')+': <b>'+_t('{n} days',{n:age})+'</b> · '+_t('Since {d}',{d:hgD(c0)})+'</p>';
   h+='<ol class="hgt">'+(nx?row(nx,'nx'):'')+rel.slice(-2).reverse().map(function(g){return row(g,g===cur?'cur':'rel');}).join('')+'</ol>';
-  h+='<p class="agn">'+_t('New hero generations arrive as the state gets older, about every 80 days. Dates are estimates: the game may release a generation a few days earlier or later.')+'</p>';
+  h+='<p class="agn">'+_t('New hero generations arrive as the state gets older, about every 90 days. Dates are estimates: the game may release a generation a few days earlier or later.')+'</p>';
   w.innerHTML=h;w.setAttribute('aria-label',_t('Heroes'));
   document.getElementById('hgx').onclick=function(){hgToggle(false,true);};
 }

@@ -191,6 +191,33 @@ window.SITE_DATA = {
     ]
   },
 
+  /* ===== Anúncios do estado (menu flutuante "Announcements") =====
+     type: "general" (sobre o jogo) ou "state" (do estado; use author).
+     id: único e fixo (usado para marcar como lido). Para um anúncio novo, use um id novo.
+     date: "AAAA-MM-DD". title/body: texto simples ou { en: "...", pt: "...", ... }.
+     codes (opcional): códigos de presente; atualize à mão (fonte: wosgiftcodes.com).
+     expires (opcional): "AAAA-MM-DD"; o anúncio some depois dessa data.
+     Os anúncios aparecem do mais novo para o mais antigo. */
+  announcements: [
+    {
+      id: "svs-prep-prize-2026-12",
+      type: "state",
+      author: "Mr. Panda",
+      date: "2026-12-16",
+      title: {"en": "Prize for the SvS Preparation top scorer", "de": "Preis für den besten Spieler der SvS-Vorbereitung", "ko": "SvS 준비 단계 최고 득점자 보상", "ja": "SvS準備フェーズ最高得点者に賞品", "pt": "Premiação para o maior pontuador da preparação do SvS", "pl": "Nagroda dla najlepszego gracza fazy przygotowań SvS", "fr": "Récompense pour le meilleur score de la préparation SvS", "zh": "SvS 准备阶段最高分奖励", "es": "Premio al máximo puntuador de la preparación del SvS", "ar": "جائزة لصاحب أعلى نقاط في مرحلة التحضير لـ SvS", "zh-TW": "SvS 準備階段最高分獎勵"},
+      body: {"en": "The State #1343 player who scores the most points in the SvS Preparation Phase will receive a prize. Give it your all!", "de": "Der Spieler aus State #1343 mit den meisten Punkten in der SvS-Vorbereitungsphase erhält einen Preis. Gebt alles!", "ko": "SvS 준비 단계에서 가장 많은 점수를 얻은 국가 #1343 플레이어에게 상품이 지급됩니다. 최선을 다해 주세요!", "ja": "SvS準備フェーズで最も多くのポイントを獲得した王国 #1343 のプレイヤーに賞品を贈ります。全力で挑みましょう！", "pt": "O jogador do Estado #1343 que mais pontuar na fase de preparação do SvS vai receber uma premiação. Deem o seu melhor!", "pl": "Gracz z Państwa #1343, który zdobędzie najwięcej punktów w fazie przygotowań SvS, otrzyma nagrodę. Dajcie z siebie wszystko!", "fr": "Le joueur de l’État #1343 qui marquera le plus de points pendant la phase de préparation du SvS recevra une récompense. Donnez tout !", "zh": "在 SvS 准备阶段得分最高的州 #1343 玩家将获得奖励。全力以赴吧！", "es": "El jugador del Estado #1343 que más puntos consiga en la fase de preparación del SvS recibirá un premio. ¡Dalo todo!", "ar": "سيحصل لاعب الولاية #1343 صاحب أعلى نقاط في مرحلة التحضير لـ SvS على جائزة. ابذلوا قصارى جهدكم!", "zh-TW": "在 SvS 準備階段得分最高的州 #1343 玩家將獲得獎勵。全力以赴吧！"}
+    },
+    {
+      id: "giftcodes",
+      type: "general",
+      date: "2026-12-16",
+      title: {"en": "Gift codes", "de": "Geschenkcodes", "ko": "선물 코드", "ja": "ギフトコード", "pt": "Códigos de presente", "pl": "Kody prezentowe", "fr": "Codes cadeaux", "zh": "礼包码", "es": "Códigos de regalo", "ar": "رموز الهدايا", "zh-TW": "禮包碼"},
+      body: {"en": "Active gift codes right now. Redeem them in the game: Avatar › Settings › Gift Code.", "de": "Aktuell gültige Geschenkcodes. Im Spiel einlösen: Avatar › Einstellungen › Geschenkcode.", "ko": "현재 사용 가능한 선물 코드입니다. 게임에서 입력하세요: 프로필 › 설정 › 선물 코드.", "ja": "現在使えるギフトコードです。ゲーム内で引き換え：アバター › 設定 › ギフトコード。", "pt": "Códigos de presente ativos no momento. Resgate no jogo: Avatar › Configurações › Código de presente.", "pl": "Aktualnie aktywne kody prezentowe. Wykorzystaj je w grze: Awatar › Ustawienia › Kod prezentowy.", "fr": "Codes cadeaux actifs en ce moment. À utiliser dans le jeu : Avatar › Paramètres › Code cadeau.", "zh": "当前可用的礼包码。在游戏中兑换：头像 › 设置 › 礼包码。", "es": "Códigos de regalo activos ahora mismo. Canjéalos en el juego: Avatar › Ajustes › Código de regalo.", "ar": "رموز الهدايا الفعّالة حاليًا. استبدلها داخل اللعبة: الصورة الرمزية › الإعدادات › رمز الهدية.", "zh-TW": "目前可用的禮包碼。在遊戲中兌換：頭像 › 設定 › 禮包碼。"},
+      codes: ["4EmrNaz4a"],
+      source: "https://wosgiftcodes.com/"
+    }
+  ],
+
   /* ===== Gerações de heróis (menu "Heroes") =====
      stateCreated: data de criação do estado (UTC).
      Cada geração: gen, day (idade do estado em dias em que costuma sair) e heroes.

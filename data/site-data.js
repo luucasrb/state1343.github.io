@@ -77,7 +77,9 @@ window.SITE_DATA = {
     KOR: {
       discord: "",
       bearTrap: ["08:00", "14:00"],
-      foundryBattle: ["12:00", "14:00"]
+      foundryBattle: ["12:00", "14:00"],
+      canyonClash: ["12:00", "14:00"],
+      crazyJoe: ["13:20"]
     },
     BAT: {
       discord: "https://discord.gg/yTjTdqGvvV",

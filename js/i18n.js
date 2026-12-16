@@ -254,5 +254,12 @@ window.I18N_ROWS=[
 ["Combatant Dispatch", "Entsendung der Kämpfer", "전투원 파견", "参戦依頼", "Envio de combatentes", "Wysyłka bojowników", "Envoi des combattants", "参战者派遣", "Despliegue de combatientes", "إرسال المقاتلين", "參戰者派遣"],
 ["Eve of Battle", "Vorabend der Schlacht", "전투 전야", "決戦前夜", "Véspera da batalha", "Wigilia bitwy", "Veille de la bataille", "战前夕", "Víspera de batalla", "عشية المعركة", "戰前夕"],
 ["State #1343", "Staat #1343", "국가 #1343", "王国 #1343", "Estado #1343", "Państwo #1343", "État #1343", "州 #1343", "Estado #1343", "ولاية #1343", "州 #1343"],
-["Joiner Heroes", "Joiner-Helden", "합류 영웅", "参加ヒーロー", "Heróis Joiners", "Bohaterowie Joiner", "Héros Joiners", "加入集结的英雄", "Héroes Joiner", "أبطال الانضمام", "加入集結的英雄"]
+["Joiner Heroes", "Joiner-Helden", "합류 영웅", "参加ヒーロー", "Heróis Joiners", "Bohaterowie Joiner", "Héros Joiners", "加入集结的英雄", "Héroes Joiner", "أبطال الانضمام", "加入集結的英雄"],
+["Infantry", "Infanterie", "보병", "歩兵", "Infantaria", "Piechota", "Infanterie", "步兵", "Infantería", "المشاة", "步兵"],
+["Lancer", "Lanzenträger", "창병", "槍騎兵", "Lanceiro", "Lansjer", "Lancier", "骑兵", "Lancero", "الرماحون", "騎兵"],
+["Marksmen", "Schützen", "궁병", "射手", "Atiradores", "Strzelcy", "Tireurs", "弓兵", "Tiradores", "الرماة", "弓兵"],
+["Troop ratio", "Truppenverhältnis", "병력 비율", "兵種の比率", "Proporção de tropas", "Proporcja wojsk", "Ratio de troupes", "兵种比例", "Proporción de tropas", "نسبة القوات", "兵種比例"],
+["Suggestions only. Each rally leader chooses the final troop ratio.", "Nur Vorschläge. Der jeweilige Rally-Leader wählt das endgültige Truppenverhältnis.", "추천 비율일 뿐입니다. 최종 병력 비율은 각 랠리 리더가 정합니다.", "あくまで提案です。最終的な兵種の比率は、各ラリーリーダーが決めます。", "São apenas sugestões. Cada líder de rally escolhe a proporção final.", "To tylko sugestie. Ostateczną proporcję wojsk wybiera każdy lider rally.", "Simples suggestions. Chaque chef de rally choisit le ratio final.", "仅为建议。最终兵种比例由各集结发起人决定。", "Son solo sugerencias. Cada líder de rally elige la proporción final.", "هذه مجرد اقتراحات. يختار كل قائد رالي النسبة النهائية.", "僅為建議。最終兵種比例由各集結發起人決定。"],
+["Copied!", "Kopiert!", "복사됨!", "コピーしました！", "Copiado!", "Skopiowano!", "Copié !", "已复制！", "¡Copiado!", "تم النسخ!", "已複製！"],
+["Share", "Teilen", "공유", "共有", "Compartilhar", "Udostępnij", "Partager", "分享", "Compartir", "مشاركة", "分享"]
 ];

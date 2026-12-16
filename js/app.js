@@ -680,7 +680,39 @@ window.addEventListener('load',function(){document.querySelectorAll('.hs[data-bg
 (function(){
   var dlg=document.createElement('dialog');dlg.className='gdm';dlg.id='gdm';dlg.setAttribute('data-dyn','');document.body.appendChild(dlg);
   var last=null;
-function joinHtml(kind,k){
+var GTXT='',GLN=20;
+  function rallyText(col){
+    var d=col[1]==='Defense',jh=(window.SITE_DATA&&SITE_DATA.joinerHeroes)||{},tr=(window.SITE_DATA&&SITE_DATA.troopRatios)||{},
+        H=(jh[d?'defense':'attack']||[]).map(function(x){return String(x.name||x.id);}),R=tr[d?'defense':'attack']||[];
+    var title=col[0]==='Counter Rally'?'Counter Rally':(d?'Defense':'Attack'),out=[title];
+    if(H.length){out.push('\u25A0 Joiner\'s Hero');out.push(H.join(', '));}
+    if(R.length){out.push('\u25A0 Joiner\'s Ratio');R.forEach(function(r){out.push([0,1,2].map(function(i){return Math.round(+r[i]||0);}).join('/'));});}
+    return out.join('\n');
+  }
+  function copyHtml(col,k){
+    if(k==='n'){GTXT='';return '';}
+    GTXT=rallyText(col);if(GTXT.indexOf('\n')<0)return '';
+    return '<div class="gdc"><button type="button" class="gdcb" id="gdcb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>'+_t('Share')+'</span></button></div>'+
+      '<textarea class="gdta" id="gdta" readonly rows="'+(GTXT.split('\n').length)+'" hidden aria-label="'+_t('Share')+'"></textarea>';
+  }
+  function doCopy(btn){
+    var sp=btn.querySelector('span'),old=sp.textContent;
+    function ok(){sp.textContent=_t('Copied!');btn.classList.add('ok');setTimeout(function(){sp.textContent=old;btn.classList.remove('ok');},1800);}
+    function manual(){var ta=document.getElementById('gdta');ta.value=GTXT;ta.hidden=false;ta.focus();ta.select();}
+    function legacy(){try{var ta=document.createElement('textarea');ta.value=GTXT;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0;left:0';dlg.appendChild(ta);ta.select();var r=document.execCommand('copy');dlg.removeChild(ta);if(r)ok();else manual();}catch(e){manual();}}
+    function cp(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(GTXT).then(ok,legacy);}else legacy();}
+    if(navigator.share){try{navigator.share({text:GTXT}).catch(function(e){if(!e||e.name!=='AbortError')cp();});}catch(e){cp();}}else cp();
+  }
+  function ratioHtml(kind,k){
+    var tr=(window.SITE_DATA&&SITE_DATA.troopRatios)||{},L=tr[kind==='Defense'?'defense':'attack'];
+    if(!L||!L.length)return '';
+    var T=[['infantry','Infantry','i'],['lancer','Lancer','l'],['marksmen','Marksmen','m']];
+    var leg='<div class="gtl" aria-hidden="true">'+T.map(function(x){return '<span class="t'+x[2]+'"><img src="img/troops/'+x[0]+'.webp" width="18" height="18" alt="" onerror="this.style.display=\'none\'">'+_t(x[1])+'</span>';}).join('')+'</div>';
+    var rows=L.map(function(r){var n=[0,1,2].map(function(i){return Math.max(0,Math.min(100,Math.round(+r[i]||0)));});
+      return '<li aria-label="'+T.map(function(x,i){return _t(x[1])+' '+n[i]+'%';}).join(', ')+'">'+n.map(function(v,i){return '<b class="t'+T[i][2]+(v?'':' z')+'">'+v+'</b>';}).join('<i>/</i>')+'</li>';}).join('');
+    return '<div class="gdj gdt'+(k==='n'?' bl':'')+'"><h4>'+_t('Troop ratio')+'</h4>'+leg+'<ul'+(k==='n'?' aria-hidden="true"':'')+'>'+rows+'</ul><p class="gdd">'+_t('Suggestions only. Each rally leader chooses the final troop ratio.')+'</p></div>';
+  }
+  function joinHtml(kind,k){
     var jh=(window.SITE_DATA&&SITE_DATA.joinerHeroes)||{},L=jh[kind==='Defense'?'defense':'attack'];
     if(!L||!L.length)return '';
     return '<div class="gdj'+(k==='n'?' bl':'')+'"><h4>'+_t('Joiner Heroes')+'</h4><ul'+(k==='n'?' aria-hidden="true"':'')+'>'+L.map(function(x){var id=String(x.id||'').replace(/[^a-z0-9-]/gi,'').toLowerCase(),nm=String(x.name||id).replace(/[<>&"]/g,'');
@@ -693,7 +725,8 @@ function joinHtml(kind,k){
     dlg.style.setProperty('--sc',stc);
     dlg.innerHTML='<div class="gdh"><div><div class="gdk">'+_t(TY[t][0])+' · '+_t(LV[i])+'</div><h3>'+col[0]+' <span>'+_t(col[1])+'</span></h3></div><button type="button" class="adx" id="gdx" aria-label="'+_t('Close')+'">×</button></div>'+
       '<div class="gds">'+ic(k)+'<div><b>'+_t(ST[k][0])+'</b>'+(ST[k][1]?'<p>'+_t(ST[k][1])+'</p>':'')+'</div></div>'+
-      '<div class="gdb">'+(info?String(info).split(/\n+/).map(function(p){var d=document.createElement('p');d.textContent=p;return d.outerHTML;}).join(''):'<p class="note">'+_t('More details coming soon.')+'</p>')+'</div>'+joinHtml(col[1],k);
+      (info?'<div class="gdb">'+String(info).split(/\n+/).map(function(p){var d=document.createElement('p');d.textContent=p;return d.outerHTML;}).join('')+'</div>':'')+ratioHtml(col[1],k)+joinHtml(col[1],k)+copyHtml(col,k);
+    var cb=document.getElementById('gdcb');if(cb)cb.onclick=function(){doCopy(cb);};
     dlg.setAttribute('aria-label',col[0]+' '+_t(col[1])+' · '+_t(LV[i]));
     document.getElementById('gdx').onclick=function(){dlg.close();};
     last=b;

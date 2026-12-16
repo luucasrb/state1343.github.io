@@ -113,6 +113,14 @@ window.SITE_DATA = {
      Use \n para quebrar parágrafo. Sem texto = "More details coming soon."
      Exemplo:
        "comp|T12 + Skill|Castle Defense": "Texto aqui.\nSegundo parágrafo."  */
+  /* ---------- Proporção de tropas recomendada (aparece no modal do Full guide / My rally) ----------
+     Ordem dos números: [Infantaria, Lanceiro, Atiradores] (somam 100).
+     "attack" vale para Castle Attack, Counter Rally e Turrets Attack; "defense" para Castle/Turrets Defense. */
+  troopRatios: {
+    attack:  [ [50, 10, 40], [59, 1, 40], [60, 40, 0] ],
+    defense: [ [60, 40, 0], [50, 10, 40] ]
+  },
+
   /* ---------- Joiner Heroes (aparecem no modal do Full guide) ----------
      Heróis recomendados para quem entra (joiner) nos rallies.
      "attack" vale para Castle Attack, Counter Rally e Turrets Attack; "defense" para Castle/Turrets Defense.
@@ -167,8 +175,8 @@ window.SITE_DATA = {
         name: "Frostdragon Tyrant",
         start: "2026-12-14 00:00",
         phases: [
-          { name: "Alliance Signup",     hours: 48, alert: 12, text: "Members who want to take part must be in the alliance when this phase ends." },
-          { name: "Combatant Dispatch",  hours: 48, alert: 12, text: "Pre-registered members must still be in the alliance when this phase ends to be assigned as combatants." },
+          { name: "Alliance Signup",     hours: 48, alert: "all", text: "Members who want to take part must be in the alliance when this phase ends." },
+          { name: "Combatant Dispatch",  hours: 48, alert: "all", text: "Pre-registered members must still be in the alliance when this phase ends to be assigned as combatants." },
           { name: "Eve of Battle",       hours: 59, alert: "all", text: "Everyone must donate chests to complete the buffs mission." }
         ]
       },

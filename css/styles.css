@@ -745,3 +745,13 @@ html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #lea
 .pet svg{width:20px;height:20px}
 .pets{gap:6px}
 .ft-ab{margin:0 0 6px;font-size:13px}
+/* small screens: Discord sits next to the logo on the first row, apart from the menu buttons */
+@media (max-width:520px){
+  .bl{flex:0 1 auto}
+  .tdc{order:1;width:32px;height:32px;margin:0 0 0 10px!important}
+  .tdc svg{width:18px;height:18px}
+  .lgw{margin-inline-start:auto!important}
+  .bsep{display:none}
+  #agb{margin-inline-start:0!important}
+  [dir=rtl] .tdc{margin:0 10px 0 0!important}
+}

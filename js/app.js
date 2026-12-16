@@ -458,7 +458,7 @@ function agPos(){
 window.addEventListener('resize',agPos);
 function agToggle(on,focus){
   var p=document.getElementById('agp'),b=document.getElementById('agb');
-  if(on){spToggle(false);renderAgenda();}
+  if(on){spToggle(false);if(window.hgToggle)hgToggle(false);renderAgenda();}
   p.hidden=!on;b.setAttribute('aria-expanded',String(on));if(on)agPos();
   if(on)document.getElementById('agx').focus();else if(focus)b.focus();
 }
@@ -592,7 +592,7 @@ window.addEventListener('resize',spPos);
 function spToggle(on,focus){
   var p=document.getElementById('spp'),b=document.getElementById('spb');
   if(on&&b.hidden)return;
-  if(on){agToggle(false);SPA=null;renderSp();}
+  if(on){agToggle(false);if(window.hgToggle)hgToggle(false);SPA=null;renderSp();}
   p.hidden=!on;b.setAttribute('aria-expanded',String(on));if(on){spPos();var c=p.querySelector('#spx');if(c)c.focus();}else if(focus)b.focus();
 }
 function spBadge(){
@@ -664,7 +664,7 @@ function setLang(l,init){
   var m=document.getElementById('lkm');if(LKMK)m.textContent=_t(LKMK);
   if(LDRAW){var ed=LDE;ldInit(LDRAW);if(ed)ldMode(true);}
   (function(){var p=document.getElementById('lk').parentNode.id;if(!LKU&&LKN[p])document.getElementById('lkh').textContent=_t(LKN[p]);})();
-  lgLabels();tick();agBadge();spBadge();if(window.renderHg)renderHg();if(window.trfDraw)trfDraw();if(!document.getElementById('agp').hidden){renderAgenda();agPos();}if(!document.getElementById('spp').hidden){renderSp();spPos();}
+  lgLabels();tick();agBadge();spBadge();if(window.renderHg){renderHg();hgPos();}if(window.trfDraw)trfDraw();if(!document.getElementById('agp').hidden){renderAgenda();agPos();}if(!document.getElementById('spp').hidden){renderSp();spPos();}
 }
 lgLabels();document.getElementById('lng').onchange=function(){setLang(this.value);};
 (function(){var el=document.getElementById('lng');
@@ -678,24 +678,39 @@ function hgD(t){try{return new Intl.DateTimeFormat(LNG==='en'?'en-GB':LLC[LNG],{
 function hgDays(t){var x=String(t||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return x?Date.UTC(+x[1],+x[2]-1,+x[3]):null;}
 function renderHg(){
   var hb=document.getElementById('hgb');if(hb){hb.setAttribute('aria-label',_t('Heroes'));hb.setAttribute('title',_t('Heroes'));}
-  var w=document.getElementById('hgw');if(!w)return;
+  var w=document.getElementById('hgp');if(!w||w.hidden)return;
   var hg=(window.SITE_DATA&&SITE_DATA.heroGenerations)||{},c0=hgDays(hg.stateCreated),L=Array.isArray(hg.list)?hg.list:[];
-  if(c0===null||!L.length){w.innerHTML='';return;}
-  var now=Date.now(),age=Math.floor((now-c0)/864e5);
+  var now=Date.now(),age=c0===null?0:Math.floor((now-c0)/864e5);
   var G=L.map(function(g){var real=hgDays(g.date);return {gen:+g.gen,day:+g.day||0,t:real!==null?real:c0+(+g.day||0)*864e5,real:real!==null,h:(g.heroes||[]).map(function(x){return x&&typeof x==='object'?{n:String(x.name||x.id||''),id:hgId(x.id||x.name||'')}:{n:String(x),id:hgId(x)};})};}).filter(function(g){return g.gen>0;}).sort(function(a,b){return a.t-b.t;});
-  var rel=G.filter(function(g){return g.t<=now;}),cur=rel[rel.length-1],nx=G.filter(function(g){return g.t>now;})[0];
+  var rel=c0===null?[]:G.filter(function(g){return g.t<=now;}),cur=rel[rel.length-1],nx=c0===null?null:G.filter(function(g){return g.t>now;})[0];
   function ht(o){var h=o.n,id=o.id,ini=h.split(/[\s-]+/).map(function(p){return p.charAt(0);}).join('').slice(0,2).toUpperCase(),nm=h.replace(/[<>&"]/g,'');
-    return '<li><span class="hgi" data-i="'+ini+'"><img src="img/heroes/128/'+id+'.webp" width="48" height="48" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span><span class="hgn">'+nm+'</span></li>';}
+    return '<li><span class="hgi" data-i="'+ini+'"><img src="img/heroes/128/'+id+'.webp" width="48" height="48" alt="" decoding="async" onerror="this.remove()"></span><span class="hgn">'+nm+'</span></li>';}
   function row(g,st){
     var dd=Math.max(0,Math.ceil((g.t-now)/864e5)),pl={nx:'Next',cur:'Current',rel:'Released'}[st];
-    return '<li class="hgr '+st+'"><div class="hgh"><b class="hgg">'+_t('Gen {n}',{n:g.gen})+'</b><span class="hgp">'+_t(pl)+'</span><span class="hgd">'+(g.real?'':'≈ ')+hgD(g.t)+' · '+_t('Day {n}',{n:g.day})+(st==='nx'?' · <b>'+_t('in {n} days',{n:dd})+'</b>':'')+'</span></div><ul class="hgl">'+g.h.map(ht).join('')+'</ul></li>';}
-  var h='<div class="hgs">'+
-    '<div class="hgc"><div class="lab">'+_t('State age')+'</div><div class="big">'+_t('{n} days',{n:age})+'</div><div class="note">'+_t('Since {d}',{d:hgD(c0)})+'</div></div>'+
-    (cur?'<div class="hgc"><div class="lab">'+_t('Current generation')+'</div><div class="big">'+_t('Gen {n}',{n:cur.gen})+'</div><div class="note">'+(cur.real?'':'≈ ')+hgD(cur.t)+'</div></div>':'')+
-    (nx?'<div class="hgc nx"><div class="lab">'+_t('Next generation')+'</div><div class="big">'+_t('Gen {n}',{n:nx.gen})+'</div><div class="note">≈ '+hgD(nx.t)+' · '+_t('in {n} days',{n:Math.max(0,Math.ceil((nx.t-now)/864e5))})+'</div></div>':'')+
-    '</div><ol class="hgt">'+(nx?row(nx,'nx'):'')+rel.slice().reverse().map(function(g){return row(g,g===cur?'cur':'rel');}).join('')+'</ol>';
-  w.innerHTML=h;
+    return '<li class="hgr '+st+'"><div class="hgh"><b class="hgg">'+_t('Gen {n}',{n:g.gen})+'</b><span class="hgp">'+_t(pl)+'</span><span class="hgd">'+(g.real?'':'≈ ')+hgD(g.t)+(st==='nx'?' · <b>'+_t('in {n} days',{n:dd})+'</b>':'')+'</span></div><ul class="hgl">'+g.h.map(ht).join('')+'</ul></li>';}
+  var h='<div class="agh"><h2>'+_t('Heroes')+'</h2><button type="button" class="agx" id="hgx" aria-label="'+_t('Close')+'">×</button></div>';
+  if(c0!==null)h+='<p class="hga">'+_t('State age')+': <b>'+_t('{n} days',{n:age})+'</b> · '+_t('Since {d}',{d:hgD(c0)})+'</p>';
+  h+='<ol class="hgt">'+(nx?row(nx,'nx'):'')+rel.slice(-2).reverse().map(function(g){return row(g,g===cur?'cur':'rel');}).join('')+'</ol>';
+  h+='<p class="agn">'+_t('New hero generations arrive as the state gets older, about every 80 days. Dates are estimates: the game may release a generation a few days earlier or later.')+'</p>';
+  w.innerHTML=h;w.setAttribute('aria-label',_t('Heroes'));
+  document.getElementById('hgx').onclick=function(){hgToggle(false,true);};
 }
+function hgPos(){
+  var p=document.getElementById('hgp'),b=document.getElementById('hgb'),t=document.getElementById('top');
+  if(!p||p.hidden)return;
+  var vw=document.documentElement.clientWidth,w=p.offsetWidth,br=b.getBoundingClientRect(),tl=t.getBoundingClientRect().left;
+  p.style.left=(Math.min(Math.max(8,br.left),Math.max(8,vw-w-8))-tl)+'px';
+}
+window.addEventListener('resize',hgPos);
+function hgToggle(on,focus){
+  var p=document.getElementById('hgp'),b=document.getElementById('hgb');if(!p||!b)return;
+  if(on){agToggle(false);spToggle(false);}
+  p.hidden=!on;b.setAttribute('aria-expanded',String(on));
+  if(on){renderHg();hgPos();var c=document.getElementById('hgx');if(c)c.focus();}else if(focus)b.focus();
+}
+document.getElementById('hgb').onclick=function(){hgToggle(document.getElementById('hgp').hidden);};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!document.getElementById('hgp').hidden)hgToggle(false,true);});
+document.addEventListener('click',function(e){var p=document.getElementById('hgp');if(p.hidden)return;if(e.target.isConnected&&!e.target.closest('#hgp')&&!e.target.closest('#hgb'))hgToggle(false);});
 renderHg();
 function go(id){document.getElementById('t-'+id).click();document.getElementById('app').scrollIntoView({behavior:'smooth'});}
 

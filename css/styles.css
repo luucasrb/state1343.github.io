@@ -699,3 +699,19 @@ html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #lea
 .hgm .hgr .hgp{background:var(--panel)}
 .hgm .agn{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.4}
 .thg[aria-expanded=true]{box-shadow:0 0 0 3px color-mix(in srgb,#8E6BE0 45%,transparent)}
+#spb,#hgb{margin-inline-start:14px!important}
+@media (max-width:520px){#spb,#hgb{margin-inline-start:10px!important}}
+@media (max-width:380px){#spb,#hgb{margin-inline-start:8px!important}}
+.tn span.tlg{position:relative;display:inline-flex;align-items:center;padding:8px 12px;color:var(--muted)}
+.tlg>svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tlg .tlk{position:absolute;right:5px;bottom:3px;width:16px;height:16px;border-radius:50%;background:var(--gold);border:2px solid var(--panel);display:flex;align-items:center;justify-content:center}
+.tlg .tlk svg{width:9px;height:9px;fill:none;stroke:#1a1a1a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:1100px){.tn span.tlg{display:none}}
+/* mid widths: nav as icons so nothing is cut off */
+@media (min-width:521px) and (max-width:1100px){
+.tn{overflow:visible;gap:0}
+.tn a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 8px}
+.tn .ni{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tn .nl{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (max-width:330px){.teams{grid-template-columns:1fr}}

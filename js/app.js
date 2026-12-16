@@ -677,6 +677,8 @@ function hgId(n){return String(n).toLowerCase().replace(/[^a-z0-9-]/g,'');}
 function hgD(t){try{return new Intl.DateTimeFormat(LNG==='en'?'en-GB':LLC[LNG],{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(t));}catch(e){return new Date(t).toUTCString().slice(5,16);}}
 function hgDays(t){var x=String(t||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return x?Date.UTC(+x[1],+x[2]-1,+x[3]):null;}
 function renderHg(){
+  Array.prototype.forEach.call(document.querySelectorAll('.tn a'),function(x){var n=x.querySelector('.nl');if(n)x.setAttribute('title',n.textContent.trim());});
+  var lg=document.getElementById('tlg');if(lg){var lt=_t('Login')+' ('+_t('Coming soon')+')';lg.setAttribute('aria-label',lt);lg.setAttribute('title',lt);}
   var hb=document.getElementById('hgb');if(hb){hb.setAttribute('aria-label',_t('Heroes'));hb.setAttribute('title',_t('Heroes'));}
   var w=document.getElementById('hgp');if(!w||w.hidden)return;
   var hg=(window.SITE_DATA&&SITE_DATA.heroGenerations)||{},c0=hgDays(hg.stateCreated),L=Array.isArray(hg.list)?hg.list:[];

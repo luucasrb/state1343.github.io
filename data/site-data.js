@@ -65,7 +65,10 @@ window.SITE_DATA = {
     },
     ESO: {
       discord: "",
-      bearTrap: ["19:00", "20:00"]
+      bearTrap: ["19:00", "20:00"],
+      foundryBattle: ["19:00"],
+      canyonClash: ["19:00"],
+      crazyJoe: ["20:00"]
     },
     GRU: {
       discord: "https://discord.gg/2da8h7X3vV",

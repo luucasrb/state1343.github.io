@@ -182,7 +182,7 @@ window.I18N_ROWS=[
 ["Legion 2", "Legion 2", "2군단", "第2軍団", "Legião 2", "Legion 2", "Légion 2", "第 2 军团", "Legión 2", "الفيلق 2", "第 2 軍團"],
 ["Both legions at the same time", "Beide Legionen zur selben Zeit", "두 군단 모두 같은 시간", "両軍団とも同じ時間", "As duas legiões no mesmo horário", "Oba legiony w tym samym czasie", "Les deux légions en même temps", "两个军团同一时间", "Ambas legiones a la misma hora", "الفيلقان في الوقت نفسه", "兩個軍團同一時間"],
 ["Event times coming soon", "Eventzeiten folgen bald", "이벤트 시간은 곧 추가됩니다", "イベント時間は近日追加されます", "Horários dos eventos em breve", "Godziny wydarzeń wkrótce", "Horaires des événements bientôt disponibles", "活动时间即将公布", "Horarios de eventos próximamente", "مواعيد الفعاليات قريبًا", "活動時間即將公布"],
-["Event schedule", "Eventplan", "이벤트 일정", "イベントスケジュール", "Agenda de eventos", "Harmonogram wydarzeń", "Calendrier des événements", "活动日程", "Agenda de eventos", "جدول الفعاليات", "活動行程"],
+["Event schedule", "Eventplan", "이벤트 일정", "イベントスケジュール", "Calendário de eventos", "Harmonogram wydarzeń", "Calendrier des événements", "活动日程", "Agenda de eventos", "جدول الفعاليات", "活動行程"],
 ["Bear Trap schedule (UTC)", "Bear-Trap-Zeiten (UTC)", "Bear Trap 일정 (UTC)", "Bear Trapスケジュール（UTC）", "Agenda do Bear Trap (UTC)", "Harmonogram Bear Trap (UTC)", "Calendrier du Bear Trap (UTC)", "Bear Trap 日程 (UTC)", "Agenda del Bear Trap (UTC)", "جدول Bear Trap (UTC)", "Bear Trap 行程 (UTC)"],
 ["Bear Trap happens every two days (UTC).", "Der Bear Trap findet alle zwei Tage statt (UTC).", "Bear Trap은 이틀마다 열립니다 (UTC).", "Bear Trapは2日に1回開催されます（UTC）。", "O Bear Trap acontece a cada dois dias (UTC).", "Bear Trap odbywa się co dwa dni (UTC).", "Le Bear Trap a lieu tous les deux jours (UTC).", "Bear Trap 每两天举行一次 (UTC)。", "El Bear Trap ocurre cada dos días (UTC).", "يقام Bear Trap كل يومين (UTC).", "Bear Trap 每兩天舉行一次 (UTC)。"],
 ["Today is a Bear Trap day.", "Heute ist Bear-Trap-Tag.", "오늘은 Bear Trap이 열리는 날입니다.", "今日はBear Trapの開催日です。", "Hoje é dia de Bear Trap.", "Dziś jest dzień Bear Trap.", "Aujourd’hui, c’est jour de Bear Trap.", "今天是 Bear Trap 日。", "Hoy es día de Bear Trap.", "اليوم يوم Bear Trap.", "今天是 Bear Trap 日。"],
@@ -283,5 +283,8 @@ window.I18N_ROWS=[
 ["Copy", "Kopieren", "복사", "コピー", "Copiar", "Kopiuj", "Copier", "复制", "Copiar", "نسخ", "複製"],
 ["Copy code {c}", "Code {c} kopieren", "코드 {c} 복사", "コード {c} をコピー", "Copiar código {c}", "Kopiuj kod {c}", "Copier le code {c}", "复制代码 {c}", "Copiar código {c}", "نسخ الرمز {c}", "複製代碼 {c}"],
 ["Source", "Quelle", "출처", "出典", "Fonte", "Źródło", "Source", "来源", "Fuente", "المصدر", "來源"],
-["No announcements yet.", "Noch keine Ankündigungen.", "아직 공지가 없습니다.", "お知らせはまだありません。", "Nenhum anúncio por enquanto.", "Brak ogłoszeń.", "Aucune annonce pour le moment.", "暂无公告。", "Todavía no hay anuncios.", "لا توجد إعلانات بعد.", "暫無公告。"]
+["No announcements yet.", "Noch keine Ankündigungen.", "아직 공지가 없습니다.", "お知らせはまだありません。", "Nenhum anúncio por enquanto.", "Brak ogłoszeń.", "Aucune annonce pour le moment.", "暂无公告。", "Todavía no hay anuncios.", "لا توجد إعلانات بعد.", "暫無公告。"],
+["Alliance", "Allianz", "얼라이언스", "アライアンス", "Aliança", "Sojusz", "Alliance", "联盟", "Alianza", "التحالف", "聯盟"],
+["Special", "Spezial", "특별", "スペシャル", "Especiais", "Specjalne", "Spéciaux", "特别", "Especiales", "خاصة", "特別"],
+["Change your time zone in the Alliance tab.", "Die Zeitzone kannst du im Tab „Allianz“ ändern.", "시간대는 얼라이언스 탭에서 바꿀 수 있습니다.", "タイムゾーンはアライアンスタブで変更できます。", "Altere seu fuso horário na aba Aliança.", "Strefę czasową zmienisz w karcie Sojusz.", "Changez votre fuseau horaire dans l’onglet Alliance.", "可在“联盟”标签中更改时区。", "Cambia tu zona horaria en la pestaña Alianza.", "غيّر منطقتك الزمنية من تبويب التحالف.", "可在「聯盟」分頁中更改時區。"]
 ];

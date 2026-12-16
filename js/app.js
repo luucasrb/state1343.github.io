@@ -179,7 +179,7 @@ function ldBars(){
 function ldMode(on){
   LDE=on;var c=document.getElementById('ldc');c.classList.toggle('ldedit',on);
   var b=document.getElementById('lde');b.textContent=_t(on?'Stop editing':'Edit leaders');b.classList.toggle('pr',on);
-  document.getElementById('ldr').hidden=!on;
+  var rr=document.getElementById('ldr');rr.hidden=false;rr.style.visibility=on?'visible':'hidden';rr.setAttribute('aria-hidden',String(!on));rr.tabIndex=on?0:-1;
   document.getElementById('ldh').textContent=_t(on?'Drag to reorder. Double-click a name to rename it. Tap a pet to switch it: enabled, conditional or disabled.':'Changes are saved on this device only.');
   Array.prototype.forEach.call(c.querySelectorAll('.plate'),function(p){ldDeco(p,on);});
   ldBars();
@@ -818,4 +818,19 @@ var GTXT='',GLN=20;
   window.trfDraw=function(){draw();};
   setInterval(function(){if(trNote(false)!==trCur)draw();},30000);
   draw();
+})();
+
+/* tooltips: icon-only buttons get a title from their aria-label */
+(function(){
+  var SEL='button,a,[role=button],[role=tab]',q=false;
+  function bare(e){return !(e.innerText||e.textContent||'').replace(/[×‹›<>+\-–\s]/g,'');}
+  function run(){q=false;Array.prototype.forEach.call(document.querySelectorAll(SEL),function(e){
+    var l=e.getAttribute('aria-label');if(!l)return;
+    var auto=e.hasAttribute('data-at');if(e.title&&!auto)return;
+    if(!bare(e)){if(auto){e.removeAttribute('title');e.removeAttribute('data-at');}return;}
+    if(e.title!==l){e.title=l;e.setAttribute('data-at','');}
+  });}
+  function sch(){if(!q){q=true;requestAnimationFrame(run);}}
+  run();
+  new MutationObserver(sch).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label']});
 })();

@@ -966,3 +966,11 @@ footer{padding-bottom:96px!important}
 .pnrk .pnmeta{margin-top:6px;font-size:12px}
 @media (max-width:800px){.pnrks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.pnrks{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- calendar button: ONE badge with the total (amber = alliance, blue = special, red = both); only it pulses ---- */
+#agb .bdg:not(.bte){display:none}
+#agb .bdg.bte{top:auto;bottom:-7px;right:-6px;left:auto;color:#1a1a1a;background:#E8A317}
+#agb .bdg.bte[data-k=sp]{background:#2F7BEA;color:#fff}
+#agb .bdg.bte[data-k=both]{background:#E5302A;color:#fff}
+[dir=rtl] #agb .bdg.bte{right:auto;left:-6px}
+.evsg .bdg,.agtab .bdg{animation:none}

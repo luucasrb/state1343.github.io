@@ -463,6 +463,9 @@ function evLabel(){var b=document.getElementById('agb');if(!b)return;var p=[];
   if(EVN.ag)p.push(_t('Alliance')+': '+EVN.ag);if(EVN.sp)p.push(_t('Special')+': '+EVN.sp);
   var l=_t('Event schedule')+(p.length?' – '+_t('Starting soon or in progress: {n}',{n:p.join(', ')}):'');
   if(b.getAttribute('aria-label')!==l)b.setAttribute('aria-label',l);if(b.title!==_t('Event schedule'))b.title=_t('Event schedule');
+  var n=EVN.ag+EVN.sp,k=EVN.ag&&EVN.sp?'both':(EVN.sp?'sp':'ag'),x=b.querySelector('.bte');
+  if(!n){if(x)x.remove();}else{if(!x){x=document.createElement('b');x.className='bdg bte';x.setAttribute('aria-hidden','true');b.appendChild(x);}
+    var t=n>9?'9+':String(n);if(x.textContent!==t)x.textContent=t;if(x.getAttribute('data-k')!==k)x.setAttribute('data-k',k);}
   var hot=EVN.ag+EVN.sp>0;if(b.classList.contains('hot')!==hot)b.classList.toggle('hot',hot);}
 function evAria(){var b=document.getElementById('agb');if(!b)return;var o=!document.getElementById('agp').hidden||!document.getElementById('spp').hidden;b.setAttribute('aria-expanded',String(o));}
 function evShow(k,focusTab){
@@ -565,7 +568,7 @@ function agBadge(){
   var tot=0;
   EVO.forEach(function(t){var n=evOn(t)?agHotN(t):0;tot+=n;
     var tb=document.getElementById('agt-'+t);if(tb){agBdg(tb,n);var l=EVT[t].tab+(n?' – '+_t('Starting soon or in progress: {n}',{n:n}):'');if(tb.getAttribute('aria-label')!==l&&(n||tb.hasAttribute('aria-label')))tb.setAttribute('aria-label',l);if(!n)tb.removeAttribute('aria-label');}});
-  agBdg(b,tot);EVN.ag=tot;evSegBdg();evLabel();
+  EVN.ag=tot;evSegBdg();evLabel();
 }
 /* ---- special events ---- */
 var SPSIG='';
@@ -666,7 +669,7 @@ function spBadge(){
   if(b.hidden===has){b.hidden=!has;if(!has&&!document.getElementById('spp').hidden)spToggle(false);}
   SPO.forEach(function(t){var n=spHotN(t);tot+=n;
     var tb=document.getElementById('spt-'+t);if(tb){agBdg(tb,n);var l=_t(SPT[t].name)+(n?' – '+_t('Starting soon or in progress: {n}',{n:n}):'');if(n){if(tb.getAttribute('aria-label')!==l)tb.setAttribute('aria-label',l);}else tb.removeAttribute('aria-label');}});
-  EVN.sp=has?tot:0;agBdg(document.getElementById('agb'),EVN.sp,'bsp');evSegBdg();evLabel();
+  EVN.sp=has?tot:0;evSegBdg();evLabel();
   if(has&&!document.getElementById('spp').hidden&&spSig()!==SPSIG){renderSp();spPos();}
   spCd();
 }

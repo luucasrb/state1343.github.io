@@ -558,10 +558,8 @@ html[lang=ar] *{letter-spacing:normal!important}
   .agp{max-height:calc(100vh - 116px)}
 }
 
-/* ---- Discord button: blinking ring (replaces the spinning ring) ---- */
-.tdc::before{background:none;-webkit-mask:none;mask:none;border:2.5px solid #8E98FF;box-sizing:border-box;animation:tdblink 1.5s ease-in-out infinite}
-@keyframes tdblink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.12;transform:scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.tdc::before{animation:none;opacity:.9}}
+/* ---- Discord button: static ring (no animation) ---- */
+.tdc::before{background:none;-webkit-mask:none;mask:none;border:2.5px solid #8E98FF;box-sizing:border-box;animation:none}
 
 /* ---- Castle Battle menu: 3 columns x 2 rows; row 2 is locked by the passcode ---- */
 .tabs{grid-template-columns:repeat(3,1fr)}

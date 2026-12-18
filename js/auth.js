@@ -79,6 +79,7 @@ function panel(){
   if(ST==='in'){
     h+='<div class="acu">'+(i.av?'<img src="'+esc(i.av)+'" alt="" referrerpolicy="no-referrer">':'<span class="acph" aria-hidden="true"></span>')+
        '<div><b>'+esc(i.name)+'</b><span class="acr acr-'+esc(i.role)+'">'+T(ROLE[i.role]||'Visitor')+'</span></div></div>'+
+       (P&&(i.role==='leader'||i.role==='admin')?'<button type="button" class="acb acpn" id="acpn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>'+T('Panel')+'</span></button>':'')+
        '<button type="button" class="acb acso" id="aco"'+(BUSY?' disabled':'')+'>'+T('Sign out')+'</button>';
   }else{
     h+='<p class="acn">'+T('Sign in with your Discord account.')+'</p>'+
@@ -87,7 +88,13 @@ function panel(){
   pnl.innerHTML=h;pnl.setAttribute("aria-label",T("Account"));
   document.getElementById('acx').onclick=function(){toggle(false,true);};
   var a=document.getElementById('aci'),o=document.getElementById('aco');
-  if(a)a.onclick=login;if(o)o.onclick=logout;}
+  if(a)a.onclick=login;if(o)o.onclick=logout;
+  var pn=document.getElementById('acpn');if(pn)pn.onclick=openPanel;}
+/* painel de edição (leader/admin): carregado só quando aberto */
+var PLD=null;
+function openPanel(){toggle(false);
+  if(!PLD)PLD=new Promise(function(ok,no){var s=document.createElement('script');s.src='js/panel.js?v='+(window.SVS_V||'');s.onload=ok;s.onerror=function(){PLD=null;no();};document.head.appendChild(s);});
+  PLD.then(function(){if(window.svsPanel)svsPanel.open();});}
 
 function login(){BUSY=true;ERR='';panel();
   lib().then(function(c){return c.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname,scopes:'guilds.members.read'}});})
@@ -113,7 +120,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pnl.hidden
 document.addEventListener('click',function(e){if(pnl.hidden)return;if(e.target.isConnected&&!e.target.closest('#acp')&&!e.target.closest('#tlg'))toggle(false);});
 
 window.acRender=render; // chamado pelo app.js ao trocar de idioma
-window.SB_AUTH={client:function(){return lib();},login:login,user:function(){return U;},role:function(){return ST==='in'?meta().role:null;}};
+window.SB_AUTH={client:function(){return lib();},login:login,name:function(){return ST==='in'?meta().name:'';},user:function(){return U;},role:function(){return ST==='in'?meta().role:null;}};
 
 render();
 if(BACK||has(SK))lib().catch(function(){});

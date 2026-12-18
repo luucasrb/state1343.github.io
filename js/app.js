@@ -726,7 +726,7 @@ function setLang(l,init){
   var m=document.getElementById('lkm');if(LKMK)m.textContent=_t(LKMK);
   if(LDRAW){var ed=LDE;ldInit(LDRAW);if(ed)ldMode(true);}
   (function(){var p=document.getElementById('lk').parentNode.id;if(LKN[p]&&!lkOk(p)){document.getElementById('lkh').textContent=_t(LKN[p]);lkMsg(p);}})();
-  lgLabels();tick();agBadge();spBadge();if(window.renderHg){renderHg();hgPos();}if(window.renderAn){renderAn();anPos();}if(window.trfDraw)trfDraw();if(!document.getElementById('agp').hidden){renderAgenda();agPos();}if(!document.getElementById('spp').hidden){renderSp();spPos();}
+  lgLabels();tick();agBadge();spBadge();if(window.renderHg){renderHg();hgPos();}if(window.renderAn){renderAn();anPos();}if(window.svsPanel&&!init)svsPanel.render();if(window.trfDraw)trfDraw();if(!document.getElementById('agp').hidden){renderAgenda();agPos();}if(!document.getElementById('spp').hidden){renderSp();spPos();}
 }
 lgLabels();document.getElementById('lng').onchange=function(){setLang(this.value);};
 (function(){var el=document.getElementById('lng');
@@ -778,7 +778,7 @@ document.addEventListener('click',function(e){var p=document.getElementById('hgp
 renderHg();
 function go(id){document.getElementById('t-'+id).click();document.getElementById('app').scrollIntoView({behavior:'smooth'});}
 
-window.addEventListener('load',function(){document.querySelectorAll('.hs[data-bg]').forEach(function(e){e.style.backgroundImage='url('+e.getAttribute('data-bg')+')';e.removeAttribute('data-bg');});});
+(function(f){if(document.readyState==='complete')f();else window.addEventListener('load',f);})(function(){document.querySelectorAll('.hs[data-bg]').forEach(function(e){e.style.backgroundImage='url('+e.getAttribute('data-bg')+')';e.removeAttribute('data-bg');});});
 
 /* guide cell details */
 (function(){

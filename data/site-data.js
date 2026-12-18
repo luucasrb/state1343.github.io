@@ -45,6 +45,9 @@ window.SITE_DATA = {
   crazyJoe:      { knownEventDate: "2026-12-15", everyDays: 14, dayOffsets: [0, 2] },   // round 1 em 15/12; round 2 dois dias depois (17/12); repete a cada 2 semanas
   canyonClash:   { knownEventDate: "2026-12-26", everyDays: 28 },   // 26/12 (sábado) e a cada 4 semanas
 
+  /* ⚠️ ALIANÇAS E ANÚNCIOS AGORA SÃO EDITADOS PELO PAINEL DO SITE (banco Supabase, tabela site_content).
+     Os trechos "alliances" e "announcements" deste arquivo são só reserva (usados se o Supabase
+     estiver fora do ar). Editar aqui NÃO muda o site. */
   /* ---------- Alianças ----------
      discord:       link de convite (vazio = "coming soon")
      bearTrap:      horários do Bear Trap
@@ -196,6 +199,7 @@ window.SITE_DATA = {
     ]
   },
 
+  /* ⚠️ Editados pelo painel do site (banco). Este trecho é só reserva – veja o aviso em "alliances". */
   /* ===== Anúncios do estado (menu flutuante "Announcements") =====
      type: "general" (sobre o jogo) ou "state" (do estado; use author).
      id: único e fixo (usado para marcar como lido). Para um anúncio novo, use um id novo.

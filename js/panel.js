@@ -1,0 +1,232 @@
+/* Painel de edição (leader/admin). Carregado sob demanda pelo menu da conta (auth.js → openPanel).
+   Lê e grava a tabela site_content do Supabase; cada publicação vira uma versão em site_content_history.
+   Permissões reais ficam no banco (RLS): leader → announcements, alliances | admin → tudo. */
+(function(){
+var T=function(k,v){return window._t?_t(k,v):k;};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function clone(x){return x==null?x:JSON.parse(JSON.stringify(x));}
+function en(v){if(v==null)return '';if(typeof v==='string')return v;return v.en||'';}
+function today(){return new Date().toISOString().slice(0,10);}
+function fmt(t){try{return new Intl.DateTimeFormat((window.LLC&&LLC[window.LNG])||'en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t));}catch(e){return String(t).slice(0,16).replace('T',' ');}}
+
+var TABS=[
+  {k:'announcements',label:'Announcements',lead:true},
+  {k:'alliances',label:'Alliances',lead:true},
+  {k:'castleBattle',label:'Castle Battle'},
+  {k:'specialEvents',label:'Special events'}];
+var EV=[['bearTrap','Bear Trap'],['foundryBattle','Foundry Battle'],['crazyJoe','Crazy Joe'],['canyonClash','Canyon Clash']];
+
+var dlg=null,sb=null,ROWS={},TAB='announcements',VIEW='list',EDIT=null,CONF=null,HIST=null,MSG=null,BUSY=false,LOADING=false;
+
+function role(){return window.SB_AUTH?SB_AUTH.role():null;}
+function adm(){return role()==='admin';} /* só admin remove itens e restaura versões */
+function can(k){var r=role(),t=TABS.filter(function(x){return x.k===k;})[0];return r==='admin'||(r==='leader'&&!!(t&&t.lead));}
+function data(k){var r=ROWS[k];if(r)return clone(r.data);var f=window.SITE_DATA_FILE||{};return clone(f[k]!==undefined?f[k]:(window.SITE_DATA||{})[k]);}
+
+/* ---------- carregar / publicar ---------- */
+function load(){
+  LOADING=true;render();
+  return SB_AUTH.client().then(function(c){sb=c;return c.from('site_content').select('key,data,updated_at,updated_by_name');})
+    .then(function(r){if(r.error)throw r.error;ROWS={};(r.data||[]).forEach(function(x){ROWS[x.key]=x;});LOADING=false;render();})
+    .catch(function(){LOADING=false;MSG={err:'Could not load. Check your connection and try again.'};render();});}
+
+function cacheRow(row){
+  try{var L=JSON.parse(localStorage.getItem('svs-content')||'[]');if(!Array.isArray(L))L=[];
+    L=L.filter(function(x){return x&&x.key!==row.key;});L.push({key:row.key,data:row.data});
+    localStorage.setItem('svs-content',JSON.stringify(L));}catch(e){}}
+
+function publish(k,val){
+  if(BUSY)return;BUSY=true;MSG={busy:true};flash();
+  var mine=ROWS[k]&&ROWS[k].updated_at||null;
+  sb.from('site_content').select('updated_at').eq('key',k).maybeSingle()
+    .then(function(r){if(r.error)throw r.error;var srv=r.data&&r.data.updated_at||null;
+      if(srv!==mine)throw {conflict:true};
+      return sb.from('site_content').upsert({key:k,data:val}).select('key,data,updated_at,updated_by_name').single();})
+    .then(function(r){if(r.error)throw r.error;
+      ROWS[k]=r.data;(window.SITE_DATA=window.SITE_DATA||{})[k]=clone(r.data.data);cacheRow(r.data);
+      if(k==='announcements'&&window.renderAn)renderAn();
+      BUSY=false;VIEW='list';EDIT=null;CONF=null;HIST=null;MSG={ok:true,reload:k!=='announcements'};render();})
+    .catch(function(e){BUSY=false;
+      if(e&&e.conflict){MSG={err:'Someone else published changes in the meantime. The panel was updated. Review and try again.'};VIEW='list';EDIT=null;CONF=null;load();}
+      else if(e&&e.code==='42501'){MSG={err:'Only admins can remove items.'};flash();}
+      else{MSG={err:'Could not publish. Check your connection and try again.'};flash();}});}
+
+/* ---------- interface ---------- */
+function build(){
+  dlg=document.createElement('dialog');dlg.id='pnd';dlg.className='pnd';dlg.setAttribute('data-dyn','');
+  dlg.setAttribute('aria-labelledby','pnt');document.body.appendChild(dlg);
+  dlg.addEventListener('click',onClick);dlg.addEventListener('submit',onSubmit);}
+
+function open(){
+  if(!window.SB_AUTH||!(role()==='leader'||role()==='admin'))return;
+  if(!dlg)build();
+  if(!can(TAB))TAB=TABS.filter(function(x){return can(x.k);})[0].k;
+  VIEW='list';EDIT=null;CONF=null;HIST=null;MSG=null;
+  render();if(!dlg.open)dlg.showModal();load();}
+
+function render(){
+  if(!dlg)return;
+  var h='<div class="pnh"><h2 id="pnt">'+T('Panel')+'</h2><button type="button" class="agx" data-a="close" aria-label="'+T('Close')+'">×</button></div>';
+  h+='<div class="pntb" role="tablist">'+TABS.filter(function(x){return can(x.k);}).map(function(x){
+    return '<button type="button" role="tab" class="pntab" data-a="tab" data-k="'+x.k+'" aria-selected="'+(x.k===TAB)+'">'+T(x.label)+'</button>';}).join('')+'</div>';
+  h+='<div class="pnb">'+msg()+(LOADING?'<p class="pnmeta">'+T('Loading…')+'</p>':body())+'</div>';
+  var y=dlg.querySelector('.pnb');y=y?y.scrollTop:0;
+  dlg.innerHTML=h;
+  var nb=dlg.querySelector('.pnb');if(nb&&VIEW==='list')nb.scrollTop=y;
+  var f=dlg.querySelector('.pnf input:not([type=hidden]),.pnf select');if(f&&VIEW!=='list'&&VIEW!=='hist'&&!MSG)f.focus();}
+
+/* atualiza só a mensagem (e o estado dos botões) sem redesenhar os campos */
+function flash(){
+  if(!dlg)return;var b=dlg.querySelector('.pnb');if(!b)return;var old=b.querySelector('.pnmsg');if(old)old.remove();
+  var h=msg();if(h){b.insertAdjacentHTML('afterbegin',h);b.scrollTop=0;}
+  Array.prototype.forEach.call(dlg.querySelectorAll('button[type=submit],[data-a=an-del-yes],[data-a=h-yes]'),function(x){x.disabled=BUSY;});}
+function msg(){
+  if(!MSG)return '';
+  if(MSG.busy)return '<p class="pnmsg" role="status">'+T('Publishing…')+'</p>';
+  if(MSG.err)return '<p class="pnmsg err" role="alert">'+esc(T(MSG.err,MSG.v))+'</p>';
+  return '<p class="pnmsg ok" role="status">'+T('Published.')+(MSG.reload?' '+T('Reload the page to see the changes on the site.')+' <button type="button" class="pnlink" data-a="reload">'+T('Reload page')+'</button>':'')+'</p>';}
+
+function meta(k){
+  var r=ROWS[k];
+  if(!r)return '<p class="pnmeta">'+T('Not published yet. The site is using the original file.')+'</p>';
+  return '<p class="pnmeta">'+esc(T('Last published by {name} on {date}.',{name:r.updated_by_name||'?',date:fmt(r.updated_at)}))+'</p>';}
+
+function bar(extra){return '<div class="pnbar">'+(extra||'')+'<button type="button" class="pnbtn" data-a="hist">'+T('Version history')+'</button></div>';}
+
+function body(){
+  if(VIEW==='hist')return histView();
+  if(TAB==='announcements')return VIEW==='form'?anForm():anList();
+  if(TAB==='alliances')return VIEW==='form'?alForm():alList();
+  return '<p class="pnmeta">'+T('Coming soon')+'</p>';}
+
+/* ---------- anúncios ---------- */
+function anItems(){var L=data('announcements');return Array.isArray(L)?L:[];}
+function anList(){
+  var L=anItems(),now=Date.now(),idx=L.map(function(a,i){return i;});
+  idx.sort(function(x,y){return String(L[y].date||'').localeCompare(String(L[x].date||''));});
+  var h=bar('<button type="button" class="pnbtn pri" data-a="an-new">+ '+T('New announcement')+'</button>')+meta('announcements');
+  if(!L.length)return h+'<p class="pnmeta">'+T('No announcements yet.')+'</p>';
+  h+='<ul class="pnl">';
+  idx.forEach(function(i){var a=L[i],exp=a.expires&&new Date(a.expires+'T23:59:59Z').getTime()<now;
+    h+='<li><div class="pnli"><b dir="auto">'+esc(en(a.title)||a.id)+'</b><small>'+esc(a.date||'')+' · '+T(a.type==='state'?'State':'General')+(a.author?' · '+esc(a.author):'')+(exp?' · '+T('expired'):'')+'</small></div>';
+    if(CONF&&CONF.i===i)h+='<div class="pnconf" role="group"><span>'+T('Delete this announcement?')+'</span><button type="button" class="pnbtn dan" data-a="an-del-yes" data-i="'+i+'">'+T('Yes, delete')+'</button><button type="button" class="pnbtn" data-a="conf-no">'+T('Cancel')+'</button></div>';
+    else h+='<div class="pnact"><button type="button" class="pnbtn" data-a="an-edit" data-i="'+i+'">'+T('Edit')+'</button>'+(adm()?'<button type="button" class="pnbtn" data-a="an-del" data-i="'+i+'">'+T('Delete')+'</button>':'')+'</div>';
+    h+='</li>';});
+  return h+'</ul>';}
+
+function fld(lab,inner,hint){return '<label class="pnfl"><span class="lab">'+lab+'</span>'+inner+(hint?'<small>'+hint+'</small>':'')+'</label>';}
+function anForm(){
+  var a=EDIT==='new'?{type:'state',date:today(),author:SB_AUTH.name()}:anItems()[EDIT]||{};
+  var h='<form class="pnf" data-f="an" novalidate><button type="button" class="pnlink" data-a="back"><span class="pnar" aria-hidden="true">‹</span> '+T('Back')+'</button>';
+  h+=fld(T('Type'),'<select class="inp" name="type"><option value="state"'+(a.type==='state'?' selected':'')+'>'+T('State')+'</option><option value="general"'+(a.type!=='state'?' selected':'')+'>'+T('General')+'</option></select>');
+  h+=fld(T('Title')+' *','<input class="inp" name="title" maxlength="120" dir="auto" required value="'+esc(en(a.title))+'">');
+  h+=fld(T('Text')+' *','<textarea class="inp" name="body" rows="5" maxlength="2000" dir="auto" required>'+esc(en(a.body))+'</textarea>');
+  h+=fld(T('Author'),'<input class="inp" name="author" maxlength="60" dir="auto" value="'+esc(a.author||'')+'">');
+  h+='<div class="pnrow">'+fld(T('Date')+' *','<input class="inp" type="date" name="date" required value="'+esc(a.date||today())+'">')+
+     fld(T('Expires (optional)'),'<input class="inp" type="date" name="expires" value="'+esc(a.expires||'')+'">')+'</div>';
+  h+=fld(T('Gift codes (optional)'),'<input class="inp" name="codes" maxlength="300" value="'+esc((a.codes||[]).join(', '))+'">',T('Separate codes with commas.'));
+  h+=fld(T('Link (optional)'),'<input class="inp" type="url" name="source" maxlength="300" placeholder="https://" value="'+esc(a.source||'')+'">');
+  h+='<div class="pnbar"><button type="submit" class="pnbtn pri"'+(BUSY?' disabled':'')+'>'+T('Save and publish')+'</button><button type="button" class="pnbtn" data-a="back">'+T('Cancel')+'</button></div></form>';
+  return h;}
+
+function anSave(f){
+  var g=function(n){return String(f.elements[n].value||'').trim();},title=g('title'),bd=g('body'),dt=g('date'),ex=g('expires'),src=g('source');
+  if(!title||!bd||!/^\d{4}-\d{2}-\d{2}$/.test(dt)){MSG={err:'Fill in the required fields.'};flash();return;}
+  if(src&&!/^https:\/\/\S+$/.test(src)){MSG={err:'Invalid link. Use an address that starts with https://'};flash();return;}
+  var L=anItems(),old=EDIT==='new'?null:L[EDIT],a=old?clone(old):{id:'an-'+Date.now().toString(36)};
+  a.type=g('type')==='general'?'general':'state';
+  a.title=old&&en(old.title)===title?old.title:title;   // texto igual = mantém as traduções existentes
+  a.body=old&&en(old.body)===bd?old.body:bd;
+  a.date=dt;
+  var au=g('author');if(au)a.author=au;else delete a.author;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(ex))a.expires=ex;else delete a.expires;
+  var cs=g('codes').split(/[,\s]+/).filter(Boolean);if(cs.length)a.codes=cs;else delete a.codes;
+  if(src)a.source=src;else delete a.source;
+  if(old)L[EDIT]=a;else L.push(a);
+  publish('announcements',L);}
+
+/* ---------- alianças ---------- */
+function alObj(){var o=data('alliances');return o&&typeof o==='object'?o:{};}
+function alList(){
+  var o=alObj(),h=bar('')+meta('alliances')+'<p class="pnmeta">'+T('Times in UTC, separated by commas.')+'</p><ul class="pnl">';
+  Object.keys(o).forEach(function(tag){var a=o[tag]||{};
+    var s=EV.map(function(e){var l=a[e[0]];return l&&l.length?e[1]+': '+l.join(', '):'';}).filter(Boolean).join(' · ');
+    h+='<li><div class="pnli"><b>'+esc(tag)+'</b><small>'+esc(s||'–')+'</small></div><div class="pnact"><button type="button" class="pnbtn" data-a="al-edit" data-t="'+esc(tag)+'">'+T('Edit')+'</button></div></li>';});
+  return h+'</ul>';}
+
+function alForm(){
+  var a=alObj()[EDIT]||{},tm=function(n){return esc((a[n]||[]).join(', '));};
+  var h='<form class="pnf" data-f="al" novalidate><button type="button" class="pnlink" data-a="back"><span class="pnar" aria-hidden="true">‹</span> '+T('Back')+'</button><h3>'+esc(EDIT)+'</h3>';
+  h+=fld(T('Discord invite link'),'<input class="inp" type="url" name="discord" maxlength="200" placeholder="https://discord.gg/..." value="'+esc(a.discord||'')+'">');
+  h+='<p class="pnmeta">'+T('Times in UTC, separated by commas.')+'</p>';
+  h+=fld('Bear Trap','<input class="inp" name="bearTrap" maxlength="120" placeholder="19:00, 20:00" value="'+tm('bearTrap')+'">');
+  h+=fld('Foundry Battle','<input class="inp" name="foundryBattle" maxlength="120" value="'+tm('foundryBattle')+'">');
+  h+=fld(T('Foundry note'),'<input class="inp" name="foundryNote" maxlength="200" dir="auto" value="'+esc(a.foundryNote||'')+'">');
+  h+=fld('Crazy Joe','<input class="inp" name="crazyJoe" maxlength="120" value="'+tm('crazyJoe')+'">');
+  h+=fld('Canyon Clash','<input class="inp" name="canyonClash" maxlength="120" value="'+tm('canyonClash')+'">');
+  h+=fld(T('Canyon Clash note'),'<input class="inp" name="canyonNote" maxlength="200" dir="auto" value="'+esc(a.canyonNote||'')+'">');
+  h+='<div class="pnbar"><button type="submit" class="pnbtn pri"'+(BUSY?' disabled':'')+'>'+T('Save and publish')+'</button><button type="button" class="pnbtn" data-a="back">'+T('Cancel')+'</button></div></form>';
+  return h;}
+
+function times(v){var out=[],bad=null;
+  String(v||'').split(/[,;\s]+/).filter(Boolean).forEach(function(x){var m=/^(\d{1,2}):(\d{2})$/.exec(x);
+    if(!m||+m[1]>23||+m[2]>59){if(!bad)bad=x;return;}out.push(('0'+(+m[1])).slice(-2)+':'+m[2]);});
+  return {l:out,bad:bad};}
+function alSave(f){
+  var g=function(n){return String(f.elements[n].value||'').trim();},o=alObj(),a=clone(o[EDIT]||{}),i,r;
+  var dc=g('discord');
+  if(dc&&!/^https:\/\/(discord\.gg|(www\.)?discord\.com\/invite)\/[\w-]+\/?$/.test(dc)){MSG={err:'Invalid Discord link. Use an invite like https://discord.gg/...'};flash();return;}
+  a.discord=dc;
+  for(i=0;i<EV.length;i++){r=times(g(EV[i][0]));if(r.bad){MSG={err:'Invalid time: {t}. Use HH:MM in UTC, for example 19:00.',v:{t:r.bad}};flash();return;}
+    if(r.l.length)a[EV[i][0]]=r.l;else if(EV[i][0]==='bearTrap')a.bearTrap=[];else delete a[EV[i][0]];}
+  ['foundryNote','canyonNote'].forEach(function(n){var v=g(n);if(v)a[n]=v;else delete a[n];});
+  o[EDIT]=a;publish('alliances',o);}
+
+/* ---------- histórico de versões ---------- */
+function loadHist(){
+  HIST=null;render();
+  sb.from('site_content_history').select('id,data,edited_at,edited_by_name').eq('key',TAB).order('edited_at',{ascending:false}).limit(30)
+    .then(function(r){if(r.error)throw r.error;HIST=r.data||[];render();})
+    .catch(function(){HIST=[];MSG={err:'Could not load. Check your connection and try again.'};render();});}
+function histView(){
+  var h='<button type="button" class="pnlink" data-a="back"><span class="pnar" aria-hidden="true">‹</span> '+T('Back')+'</button><h3>'+T('Version history')+'</h3>';
+  if(!HIST)return h+'<p class="pnmeta">'+T('Loading…')+'</p>';
+  var L=HIST.map(function(x,i){return {i:i,t:fmt(x.edited_at),by:x.edited_by_name||'?',cur:i===0};});
+  var f=window.SITE_DATA_FILE||{};if(f[TAB]!==undefined)L.push({i:'file',t:T('Original file'),by:'data/site-data.js',cur:!HIST.length});
+  if(!L.length)return h+'<p class="pnmeta">'+T('No versions yet.')+'</p>';
+  if(!adm())h+='<p class="pnmeta">'+T('Only admins can restore versions.')+'</p>';
+  h+='<ul class="pnl">';
+  L.forEach(function(x){
+    h+='<li><div class="pnli"><b>'+esc(x.t)+'</b><small>'+esc(x.by)+(x.cur?' · '+T('Current'):'')+'</small></div>';
+    if(x.cur||!adm())h+='';
+    else if(CONF&&CONF.h===x.i)h+='<div class="pnconf" role="group"><span>'+T('Restore this version?')+'</span><button type="button" class="pnbtn pri" data-a="h-yes" data-i="'+x.i+'">'+T('Yes, restore')+'</button><button type="button" class="pnbtn" data-a="conf-no">'+T('Cancel')+'</button></div>';
+    else h+='<div class="pnact"><button type="button" class="pnbtn" data-a="h-res" data-i="'+x.i+'">'+T('Restore')+'</button></div>';
+    h+='</li>';});
+  return h+'</ul>';}
+
+/* ---------- eventos ---------- */
+function onClick(e){
+  var b=e.target.closest('[data-a]');if(!b||b.disabled)return;var a=b.getAttribute('data-a'),i=b.getAttribute('data-i');
+  if(a==='close'){dlg.close();return;}
+  if(a==='reload'){location.reload();return;}
+  if(BUSY)return;
+  if((a==='an-del'||a==='an-del-yes'||a==='h-res'||a==='h-yes')&&!adm())return;
+  if(a!=='conf-no'&&a!=='an-del'&&a!=='h-res')MSG=null;
+  if(a==='tab'){TAB=b.getAttribute('data-k');VIEW='list';EDIT=null;CONF=null;}
+  else if(a==='back'){VIEW=VIEW==='hist'?'list':'list';EDIT=null;CONF=null;}
+  else if(a==='conf-no')CONF=null;
+  else if(a==='hist'){VIEW='hist';CONF=null;loadHist();return;}
+  else if(a==='h-res'){CONF={h:i==='file'?'file':+i};}
+  else if(a==='h-yes'){var src=i==='file'?(window.SITE_DATA_FILE||{})[TAB]:(HIST[+i]||{}).data;if(src!==undefined)publish(TAB,clone(src));return;}
+  else if(a==='an-new'){VIEW='form';EDIT='new';}
+  else if(a==='an-edit'){VIEW='form';EDIT=+i;}
+  else if(a==='an-del'){CONF={i:+i};}
+  else if(a==='an-del-yes'){var L=anItems();L.splice(+i,1);publish('announcements',L);return;}
+  else if(a==='al-edit'){VIEW='form';EDIT=b.getAttribute('data-t');}
+  render();}
+function onSubmit(e){
+  e.preventDefault();if(BUSY)return;MSG=null;var f=e.target;
+  if(f.getAttribute('data-f')==='an')anSave(f);else if(f.getAttribute('data-f')==='al')alSave(f);}
+
+window.svsPanel={open:open,render:render};
+})();

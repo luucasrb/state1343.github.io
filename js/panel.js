@@ -12,15 +12,15 @@ function fmt(t){try{return new Intl.DateTimeFormat((window.LLC&&LLC[window.LNG])
 var TABS=[
   {k:'announcements',label:'Announcements',lead:true},
   {k:'alliances',label:'Alliances',lead:true},
-  {k:'users',label:'Users'},
-  {k:'stats',label:'Stats'}];
+  {k:'users',label:'Users',view:true},
+  {k:'stats',label:'Stats',view:true}];
 var EV=[['bearTrap','Bear Trap'],['foundryBattle','Foundry Battle'],['crazyJoe','Crazy Joe'],['canyonClash','Canyon Clash']];
 
 var dlg=null,sb=null,ROWS={},TAB='announcements',VIEW='list',EDIT=null,CONF=null,HIST=null,MSG=null,BUSY=false,LOADING=false;
 
 function role(){return window.SB_AUTH?SB_AUTH.role():null;}
 function adm(){return role()==='admin';} /* só admin remove itens e restaura versões */
-function can(k){var r=role(),t=TABS.filter(function(x){return x.k===k;})[0];return r==='admin'||(r==='leader'&&!!(t&&t.lead));}
+function can(k){var r=role(),t=TABS.filter(function(x){return x.k===k;})[0];return r==='admin'||(r==='leader'&&!!(t&&(t.lead||t.view)));} /* leader só vê Users e Stats (view), sem editar */
 function data(k){var r=ROWS[k];if(r)return clone(r.data);var f=window.SITE_DATA_FILE||{};return clone(f[k]!==undefined?f[k]:(window.SITE_DATA||{})[k]);}
 
 /* ---------- carregar / publicar ---------- */
@@ -329,6 +329,7 @@ function usRow(u){
   var who='<div class="pnus"><img src="'+esc(u.avatar_url||'')+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility=\'hidden\'"><div class="pnli"><b dir="auto">'+esc(nm)+'</b><small dir="auto">'+esc(l1)+'</small><small>'+esc(l2)+'</small></div></div>';
   var ctl;
   if(u.role==='admin')ctl='<span class="acr acr-admin">'+T('Admin')+'</span>';
+  else if(!adm())ctl='<span class="acr acr-'+esc(u.role)+'">'+T(((UR.filter(function(r){return r[0]===u.role;})[0])||[0,u.role])[1])+'</span><div class="pnucs"><span class="pntag'+(u.role_locked?'':' auto')+'">'+T(u.role_locked?'Manual':'Automatic (Discord)')+'</span></div>';
   else ctl='<select class="inp pnsel" data-u="'+esc(u.id)+'" aria-label="'+esc(T('Role')+': '+nm)+'">'+UR.map(function(r){return '<option value="'+r[0]+'"'+(u.role===r[0]?' selected':'')+'>'+T(r[1])+'</option>';}).join('')+'</select>'+
     '<div class="pnucs">'+(u.role_locked
       ?'<span class="pntag" title="'+esc(T('Set manually. The Discord check will not change it.'))+'">'+T('Manual')+'</span><button type="button" class="pnlink pnsm" data-a="u-auto" data-id="'+esc(u.id)+'">'+T('Use Discord role')+'</button>'
@@ -349,7 +350,7 @@ function usNear(){
   if(b.scrollTop+b.clientHeight>=b.scrollHeight-250)usPage(false);}
 function usView(){
   var h='<p class="pnmeta" id="pnusn">'+usCountTx()+'</p>';
-  h+='<p class="pnmeta">'+T('Changing a role here sets it manually: the Discord check at login will no longer change it.')+'</p>';
+  if(adm())h+='<p class="pnmeta">'+T('Changing a role here sets it manually: the Discord check at login will no longer change it.')+'</p>';
   h+='<input class="inp pnsrch" id="pnus" type="search" autocomplete="off" placeholder="'+esc(T('Search by nickname, Discord name or ID'))+'" value="'+esc(USQ)+'">';
   setTimeout(usList,0);
   return h+'<div id="pnusw">'+usListHtml()+'</div>';}

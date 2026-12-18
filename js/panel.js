@@ -12,8 +12,6 @@ function fmt(t){try{return new Intl.DateTimeFormat((window.LLC&&LLC[window.LNG])
 var TABS=[
   {k:'announcements',label:'Announcements',lead:true},
   {k:'alliances',label:'Alliances',lead:true},
-  {k:'castleBattle',label:'Castle Battle'},
-  {k:'specialEvents',label:'Special events'},
   {k:'users',label:'Users'}];
 var EV=[['bearTrap','Bear Trap'],['foundryBattle','Foundry Battle'],['crazyJoe','Crazy Joe'],['canyonClash','Canyon Clash']];
 
@@ -260,13 +258,17 @@ function usPage(reset){
       US=reset?L:(US||[]).concat(L);USMORE=L.length===USP;USBUSY=false;usList();})
     .catch(function(){if(seq!==USSEQ)return;USBUSY=false;if(!US)US=[];MSG={err:'Could not load. Check your connection and try again.'};usList();flash();});}
 function usRow(u){
-  var who='<div class="pnus"><img src="'+esc(u.avatar_url||'')+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility=\'hidden\'"><div class="pnli"><b dir="auto">'+esc(u.server_nick||u.display_name||'?')+'</b><small><span dir="auto">'+esc(T('Discord: {name}',{name:u.display_name||'?'}))+'</span> · '+esc(u.discord_id||'')+'</small><small>'+(u.server_nick?'':T('No nickname in the State #1343 server')+' · ')+(u.discord_checked_at?esc(T('Last check: {date}',{date:fmt(u.discord_checked_at)})):T('Never checked'))+'</small></div></div>';
+  var nm=u.server_nick||u.display_name||'?',ck=u.discord_checked_at;
+  var l1=(u.server_nick?T('Discord: {name}',{name:u.display_name||'?'})+' · ':'')+(u.discord_id||'');
+  var l2=!ck?T('Never checked'):(u.server_nick?'':T('No nickname in the State #1343 server')+' · ')+T('Last check: {date}',{date:fmt(ck)});
+  var who='<div class="pnus"><img src="'+esc(u.avatar_url||'')+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility=\'hidden\'"><div class="pnli"><b dir="auto">'+esc(nm)+'</b><small dir="auto">'+esc(l1)+'</small><small>'+esc(l2)+'</small></div></div>';
   var ctl;
   if(u.role==='admin')ctl='<span class="acr acr-admin">'+T('Admin')+'</span>';
-  else ctl='<select class="inp pnsel" data-u="'+esc(u.id)+'" aria-label="'+esc(T('Role')+': '+(u.server_nick||u.display_name||''))+'">'+UR.map(function(r){return '<option value="'+r[0]+'"'+(u.role===r[0]?' selected':'')+'>'+T(r[1])+'</option>';}).join('')+'</select>'+
-    (u.role_locked?'<span class="pntag" title="'+esc(T('Set manually. The Discord check will not change it.'))+'">'+T('Manual')+'</span><button type="button" class="pnbtn" data-a="u-auto" data-id="'+esc(u.id)+'">'+T('Use Discord role')+'</button>'
-                  :'<span class="pntag auto">'+T('Automatic (Discord)')+'</span>');
-  return '<li>'+who+'<div class="pnact">'+ctl+'</div></li>';}
+  else ctl='<select class="inp pnsel" data-u="'+esc(u.id)+'" aria-label="'+esc(T('Role')+': '+nm)+'">'+UR.map(function(r){return '<option value="'+r[0]+'"'+(u.role===r[0]?' selected':'')+'>'+T(r[1])+'</option>';}).join('')+'</select>'+
+    '<div class="pnucs">'+(u.role_locked
+      ?'<span class="pntag" title="'+esc(T('Set manually. The Discord check will not change it.'))+'">'+T('Manual')+'</span><button type="button" class="pnlink pnsm" data-a="u-auto" data-id="'+esc(u.id)+'">'+T('Use Discord role')+'</button>'
+      :'<span class="pntag auto">'+T('Automatic (Discord)')+'</span>')+'</div>';
+  return '<li class="pnurow">'+who+'<div class="pnuc">'+ctl+'</div></li>';}
 function usListHtml(){
   if(!US)return '<p class="pnmeta">'+T('Loading…')+'</p>';
   var h='<ul class="pnl" id="pnusl">'+(US.length?US.map(usRow).join(''):'<li><span class="pnmeta">'+T('No users found.')+'</span></li>')+'</ul>';

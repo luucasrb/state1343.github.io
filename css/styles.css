@@ -572,7 +572,7 @@ html[lang=ar] *{letter-spacing:normal!important}
 .tab.unl .lkw .o{display:inline}
 @media (max-width:520px){.tab{font-size:14px;gap:4px;padding:10px 3px;letter-spacing:.02em;overflow-wrap:anywhere}.tab svg{width:24px;height:24px}.tab .lkw{font-size:9.5px;padding:0 4px;gap:2px}}
 @media (max-width:340px){.tab{font-size:12.5px}#t-leaders .lkw,.tab .lkw{font-size:9px}}
-html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #leaders>:not(#lk){display:none}
+html:not(.unl-my) #my>:not(#lk),html:not(.unl-guide) #guide>:not(#lk),html:not(.unl-leaders) #leaders>:not(#lk){display:none}
 @media (max-width:400px){#t-leaders{gap:4px;padding:10px 3px}#t-leaders>svg:first-child{width:24px;height:24px}#t-leaders .lkw svg{width:12px;height:12px}}
 @media (max-width:340px){#t-leaders .lkw{gap:2px;padding:0 4px}}
 
@@ -702,11 +702,6 @@ html:not(.unl) #my>:not(#lk),html:not(.unl) #guide>:not(#lk),html:not(.unl) #lea
 #spb,#hgb{margin-inline-start:14px!important}
 @media (max-width:520px){#spb,#hgb{margin-inline-start:10px!important}}
 @media (max-width:380px){#spb,#hgb{margin-inline-start:8px!important}}
-.tn span.tlg{position:relative;display:inline-flex;align-items:center;padding:8px 12px;color:var(--muted)}
-.tlg>svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tlg .tlk{position:absolute;right:5px;bottom:3px;width:16px;height:16px;border-radius:50%;background:var(--gold);border:2px solid var(--panel);display:flex;align-items:center;justify-content:center}
-.tlg .tlk svg{width:9px;height:9px;fill:none;stroke:#1a1a1a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:1100px){.tn span.tlg{display:none}}
 /* mid widths: nav as icons so nothing is cut off */
 @media (min-width:521px) and (max-width:1100px){
 .tn{overflow:visible;gap:0}
@@ -826,3 +821,50 @@ footer{padding-bottom:96px!important}
 #agb .bdg.bsp{right:-6px;left:auto}
 [dir=rtl] #agb .bdg:not(.bsp){right:-6px;left:auto}
 [dir=rtl] #agb .bdg.bsp{left:-6px;right:auto}
+/* login (Discord via Supabase) */
+.tn .tlg{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 8px;margin:0;border:0;background:none;color:var(--text);cursor:pointer;font:inherit}
+.tn .tlg:hover{color:var(--gold)}
+.tn .tlg:focus-visible{outline:3px solid var(--ice);outline-offset:-3px;border-radius:8px}
+.tlg>svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tlg.err::after{content:"";position:absolute;top:8px;right:6px;width:9px;height:9px;border-radius:50%;background:#E5484D;border:2px solid var(--panel)}
+.tlg[aria-expanded=true]>svg{color:var(--gold)}
+.acm{width:min(320px,calc(100vw - 16px))}
+.acm .acn{margin:4px 0 12px;color:var(--muted);font-size:14px;line-height:1.4}
+.acm .acerr{margin:0 0 12px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,#E5484D 14%,transparent);color:var(--text);font-size:13.5px}
+.acb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;padding:10px 14px;border-radius:10px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+.acb:disabled{opacity:.6;cursor:progress}
+.acb:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.acd{background:#5865F2;border-color:#5865F2;color:#fff}
+.acd:hover:not(:disabled){background:#4752C4}
+.acd svg{width:22px;height:22px;flex:none;fill:currentColor}
+.acu{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.acu img,.acu .acph{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;background:var(--panel2)}
+.acu div{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.acu b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.acr{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.acr-leader{color:var(--gold);border-color:var(--gold)}
+.acr-admin{color:#fff;background:#B53A2B;border-color:#B53A2B}
+.tn .tlg.in{gap:8px;text-transform:none;letter-spacing:0}
+.tlg.hav>svg{display:none}
+.tlg .tav{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:var(--panel2);box-shadow:0 0 0 2px var(--gold)}
+@media (max-width:520px){.tn .tlg{min-width:40px;padding:0 4px}.tlg>svg{width:24px;height:24px}.tlg .tav{width:26px;height:26px}.tn .tlg.in{gap:6px}}
+.tlg .tnm{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.15;font-weight:600;color:inherit;text-align:start}
+.tlg .tnm i{font-style:normal;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlg .tnn{font-size:13px}
+.tlg .tnr{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tlg .tnr:empty{display:none}
+.tlg .tnr-leader{color:var(--gold)}
+.tlg .tnr-admin{color:#E5735F}
+@media (max-width:1100px){.tlg .tnn{font-size:12px}.tlg .tnr{font-size:9.5px}}
+@media (max-width:520px){.tlg .tnn{font-size:11.5px}.tlg .tnr{font-size:9px;letter-spacing:.03em}}
+@media (max-width:380px){.tlg .tnm{display:none}}
+/* nome do Discord pode encurtar com "…"; o papel nunca é cortado */
+.tlg .tnm i.tnn{max-width:150px}
+.tlg .tnm i.tnr{max-width:none;overflow:visible}
+@media (max-width:1100px){.tlg .tnm i.tnn{max-width:110px}}
+@media (max-width:520px){.tlg .tnm i.tnn{max-width:84px}}
+/* botão de login dentro do aviso de bloqueio */
+.lock .lkdc{width:auto;display:inline-flex;margin:0 0 16px;padding:10px 18px}
+.lock .lkdc[hidden]{display:none}
+.lock form[hidden]{display:none}
+.lock a.lkdc{text-decoration:none}

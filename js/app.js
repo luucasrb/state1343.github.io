@@ -247,31 +247,64 @@ function ldEnd(e){
 }
 lvEl.addEventListener('pointerup',ldEnd);lvEl.addEventListener('pointercancel',ldEnd);
 function b64(x){var r=atob(x),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u;}
-var LKU=false,LKT=['leaders','my','guide'],LKN={leaders:'Leaders',my:'My rally',guide:'Full guide'};
+/* bloqueio: Leaders só para leader/admin (login com Discord);
+   My rally: qualquer pessoa logada OU passcode; Full guide: member/leader/admin OU passcode (para quem não tem Discord) */
+var LKC=false,LKL=false,LKR=null,LKA='',LKP=false,LKT=['leaders','my','guide'],LKN={leaders:'Leaders',my:'My rally',guide:'Full guide'};
+var LKM={member:1,leader:1,admin:1};
+function lkOk(id){return id==='leaders'?LKL:id==='guide'?(LKC||!!LKM[LKR]):(LKC||LKR!==null);}
+function lkMsg(id){
+  var d=document.getElementById('lkd'),b=document.getElementById('lkdc'),f=document.getElementById('lkf'),m;
+  if(id==='guide'&&LKR==='pending')m='Checking your access…';
+  else if(id==='guide'&&LKR)m='This section is for members of the State #1343 Discord server. Join the server, then log out and log in again, or enter the passcode.';
+  else if(id==='guide')m='This section is for members of the State #1343 Discord server. Log in with Discord or enter the passcode.';
+  else if(id!=='leaders')m='Log in with Discord to see this section, or enter the passcode.';
+  else if(LKP||LKR==='pending')m='Checking your access…';
+  else if(LKR==='leader'||LKR==='admin')m='Your access could not be confirmed. Log out and log in again.';
+  else if(LKR)m='Only leaders can see this section. Your Discord account does not have the Leadership role.';
+  else m='Only leaders can see this section. Log in with Discord if you have the Leadership role in the State #1343 server.';
+  d.textContent=_t(m);
+  f.hidden=id==='leaders';
+  b.hidden=!!LKR||!window.SB_AUTH;b.querySelector('span').textContent=_t('Log in with Discord');
+  var j=document.getElementById('lkj');j.hidden=!(id==='guide'&&LKR&&LKR!=='pending');j.querySelector('span').textContent=_t('Join the Discord server');}
 function lkPlace(id){
   var lk=document.getElementById('lk'),h=document.getElementById('lkh');
-  if(LKU||!LKN[id])return;
-  document.getElementById(id).insertBefore(lk,document.getElementById(id).firstChild);lk.hidden=false;h.textContent=_t(LKN[id]);
+  if(!LKN[id]||lkOk(id))return;
+  document.getElementById(id).insertBefore(lk,document.getElementById(id).firstChild);lk.hidden=false;h.textContent=_t(LKN[id]);lkMsg(id);
 }
-function openLeaders(code){
+function lkApply(){
+  var h=document.documentElement,cur=null;
+  LKT.forEach(function(o){var ok=lkOk(o);h.classList.toggle('unl-'+o,ok);document.getElementById('t-'+o).classList.toggle('unl',ok);if(!document.getElementById(o).hidden)cur=o;});
+  if(cur&&!lkOk(cur))lkPlace(cur);else document.getElementById('lk').hidden=true;}
+function lkLockLeaders(){LKL=false;LDRAW='';var v=document.getElementById('lv');v.innerHTML='';v.hidden=true;}
+/* chamado pelo auth.js: null = deslogado; 'pending' = logado, papel carregando; senão o papel */
+window.lkAuth=function(role){
+  role=role||null;if(role===LKR)return;LKR=role;
+  var lead=role==='leader'||role==='admin';
+  if(!lead&&role!=='pending'&&LKL)lkLockLeaders();
+  if(!role)LKA='';
+  if(lead&&!LKL&&LKA!==role&&window.SB_AUTH&&window.crypto&&crypto.subtle){LKA=role;LKP=true;
+    SB_AUTH.client().then(function(c){return c.from('site_secrets').select('value').eq('key','leaders_passcode').maybeSingle();})
+      .then(function(r){if(r&&r.data&&r.data.value)return lkDecrypt(r.data.value).then(function(t){
+        ldInit(t);document.getElementById('lv').hidden=false;LKL=true;});})
+      .catch(function(){}).then(function(){LKP=false;lkApply();});}
+  lkApply();};
+/* decifra o conteúdo dos líderes (a chave vem do Supabase, só para leader/admin; também serve para validar o passcode) */
+function lkDecrypt(code){
   var d=b64(LCK),enc=new TextEncoder();
   return crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']).then(function(k){
     return crypto.subtle.deriveKey({name:'PBKDF2',salt:d.slice(0,16),iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
   }).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28));
-  }).then(function(buf){
-    ldInit(new TextDecoder().decode(buf));
-    document.getElementById('lv').hidden=false;document.getElementById('lk').hidden=true;
-    document.documentElement.classList.add('unl');LKU=true;
-    LKT.forEach(function(o){document.getElementById('t-'+o).classList.add('unl');});
-    try{sessionStorage.setItem('svs-lk',code);}catch(e){}
-  });
+  }).then(function(buf){return new TextDecoder().decode(buf);});
 }
+/* passcode: libera só My rally e Full guide */
+function lkCode(code){return lkDecrypt(code).then(function(){LKC=true;lkApply();try{sessionStorage.setItem('svs-lk',code);}catch(e){}});}
 document.getElementById('lkf').onsubmit=function(e){
   e.preventDefault();var m=document.getElementById('lkm'),i=document.getElementById('lkp');m.textContent='';LKMK='';
   if(!window.crypto||!crypto.subtle){LKMK='Your browser cannot unlock this section. Try another browser.';m.textContent=_t(LKMK);return;}
-  openLeaders(i.value).catch(function(){LKMK='Wrong passcode. Check it and try again.';m.textContent=_t(LKMK);i.value='';i.focus();});
+  lkCode(i.value).then(function(){i.value='';},function(){LKMK='Wrong passcode. Check it and try again.';m.textContent=_t(LKMK);i.value='';i.focus();});
 };
-try{var sc=sessionStorage.getItem('svs-lk');if(sc&&window.crypto&&crypto.subtle)openLeaders(sc).catch(function(){sessionStorage.removeItem('svs-lk');});}catch(e){}
+document.getElementById('lkdc').onclick=function(){if(window.SB_AUTH)SB_AUTH.login();};
+try{var sc=sessionStorage.getItem('svs-lk');if(sc&&window.crypto&&crypto.subtle)lkCode(sc).catch(function(){sessionStorage.removeItem('svs-lk');});}catch(e){}
 var LSX={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 var CK=['Troops healed and training queues running','Heroes and pets set for your role','Checked your rally slot in the My rally tab','Joined the alliance chat and voice channel','Battle start time confirmed in UTC','Marches ready and no troops busy elsewhere'],ckd=[];
 try{ckd=JSON.parse(LSX.get('svs-ck')||'[]');}catch(e){ckd=[];}
@@ -692,7 +725,7 @@ function setLang(l,init){
   if(window.hsLb)hsLb();if(window.stxLb)stxLb();
   var m=document.getElementById('lkm');if(LKMK)m.textContent=_t(LKMK);
   if(LDRAW){var ed=LDE;ldInit(LDRAW);if(ed)ldMode(true);}
-  (function(){var p=document.getElementById('lk').parentNode.id;if(!LKU&&LKN[p])document.getElementById('lkh').textContent=_t(LKN[p]);})();
+  (function(){var p=document.getElementById('lk').parentNode.id;if(LKN[p]&&!lkOk(p)){document.getElementById('lkh').textContent=_t(LKN[p]);lkMsg(p);}})();
   lgLabels();tick();agBadge();spBadge();if(window.renderHg){renderHg();hgPos();}if(window.renderAn){renderAn();anPos();}if(window.trfDraw)trfDraw();if(!document.getElementById('agp').hidden){renderAgenda();agPos();}if(!document.getElementById('spp').hidden){renderSp();spPos();}
 }
 lgLabels();document.getElementById('lng').onchange=function(){setLang(this.value);};
@@ -707,7 +740,7 @@ function hgD(t){try{return new Intl.DateTimeFormat(LNG==='en'?'en-GB':LLC[LNG],{
 function hgDays(t){var x=String(t||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return x?Date.UTC(+x[1],+x[2]-1,+x[3]):null;}
 function renderHg(){
   Array.prototype.forEach.call(document.querySelectorAll('.tn a'),function(x){var n=x.querySelector('.nl');if(n)x.setAttribute('title',n.textContent.trim());});
-  var lg=document.getElementById('tlg');if(lg){var lt=_t('Login')+' ('+_t('Coming soon')+')';lg.setAttribute('aria-label',lt);lg.setAttribute('title',lt);}
+  if(window.acRender)acRender();
   var hb=document.getElementById('hgb');if(hb){hb.setAttribute('aria-label',_t('Heroes'));hb.setAttribute('title',_t('Heroes'));}
   var w=document.getElementById('hgp');if(!w||w.hidden)return;
   var hg=(window.SITE_DATA&&SITE_DATA.heroGenerations)||{},c0=hgDays(hg.stateCreated),L=Array.isArray(hg.list)?hg.list:[];

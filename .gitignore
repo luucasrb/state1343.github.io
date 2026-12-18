@@ -1,0 +1,6 @@
+# Arquivos locais do Claude Code (não publicar)
+CLAUDE.local.md
+.claude/settings.local.json
+
+# SQL do Supabase (fica só local, não publicar no site)
+supabase/

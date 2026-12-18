@@ -108,9 +108,10 @@ function body(){
 
 
 /* ---------- estatísticas de visitas (só admin) ---------- */
-var ST=null,STT=null,STD=30,STSEQ=0;
+var ST=null,STT=null,STB=null,STD=30,STSEQ=0;
 function stLoad(){
-  ST=null;STT=null;render();var seq=++STSEQ;
+  ST=null;STT=null;STB=null;render();var seq=++STSEQ;
+  sb.rpc('visit_breakdown',{p_days:STD}).then(function(r){if(seq!==STSEQ||r.error)return;STB=r.data||[];if(TAB==='stats'&&ST)render();});
   Promise.all([sb.rpc('visit_stats',{p_days:STD}),sb.rpc('visit_totals')]).then(function(r){
     if(seq!==STSEQ)return;if(r[0].error)throw r[0].error;if(r[1].error)throw r[1].error;
     ST=r[0].data||[];STT=(r[1].data||[])[0]||{};if(TAB==='stats')render();})
@@ -118,6 +119,27 @@ function stLoad(){
 function stDay(d,o){try{return new Intl.DateTimeFormat((window.LLC&&LLC[window.LNG])||'en-GB',o||{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));}catch(e){return d;}}
 function stNum(n){try{return new Intl.NumberFormat((window.LLC&&LLC[window.LNG])||'en-GB').format(+n||0);}catch(e){return String(+n||0);}}
 function stTile(lab,v,sub){return '<div class="pnst"><span>'+esc(lab)+'</span><b>'+stNum(v)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>';}
+/* fuso horário (última parte, ex.: Sao_Paulo) → país; o resto fica como "Unknown" */
+var TZC=(function(){var m={},s='BR:Sao_Paulo Bahia Fortaleza Recife Belem Manaus Cuiaba Campo_Grande Porto_Velho Boa_Vista Rio_Branco Maceio Araguaina Santarem Noronha Eirunepe|US:New_York Chicago Denver Los_Angeles Phoenix Anchorage Honolulu Detroit Boise Indianapolis Louisville Juneau Adak Nome Sitka Menominee Metlakatla Yakutat Knox Tell_City Marengo Petersburg Vevay Vincennes Winamac Monticello Beulah Center New_Salem|CA:Toronto Vancouver Edmonton Winnipeg Halifax St_Johns Regina Moncton Whitehorse Yellowknife Iqaluit Glace_Bay Goose_Bay Dawson_Creek Fort_Nelson Creston Swift_Current Rankin_Inlet Resolute Cambridge_Bay Inuvik Atikokan Dawson Montreal|MX:Mexico_City Cancun Merida Monterrey Matamoros Chihuahua Hermosillo Mazatlan Tijuana Bahia_Banderas Ojinaga Ciudad_Juarez|AR:Buenos_Aires Cordoba Salta Jujuy Tucuman Catamarca La_Rioja San_Juan Mendoza San_Luis Rio_Gallegos Ushuaia|CL:Santiago Punta_Arenas Easter|CO:Bogota|PE:Lima|VE:Caracas|EC:Guayaquil Galapagos|UY:Montevideo|PY:Asuncion|BO:La_Paz|CR:Costa_Rica|PA:Panama|GT:Guatemala|DO:Santo_Domingo|PR:Puerto_Rico|CU:Havana|HN:Tegucigalpa|SV:El_Salvador|NI:Managua|JM:Jamaica|GB:London|IE:Dublin|PT:Lisbon Madeira Azores|ES:Madrid Canary Ceuta|FR:Paris|DE:Berlin Busingen|IT:Rome|NL:Amsterdam|BE:Brussels|LU:Luxembourg|CH:Zurich|AT:Vienna|PL:Warsaw|CZ:Prague|SK:Bratislava|HU:Budapest|RO:Bucharest|BG:Sofia|GR:Athens|TR:Istanbul|UA:Kyiv Kiev Uzhgorod Zaporozhye Simferopol|BY:Minsk|LT:Vilnius|LV:Riga|EE:Tallinn|FI:Helsinki|SE:Stockholm|NO:Oslo|DK:Copenhagen|IS:Reykjavik|HR:Zagreb|SI:Ljubljana|RS:Belgrade|BA:Sarajevo|MK:Skopje|AL:Tirane|ME:Podgorica|MD:Chisinau|CY:Nicosia Famagusta|MT:Malta|RU:Moscow Kaliningrad Samara Volgograd Saratov Ulyanovsk Astrakhan Kirov Yekaterinburg Omsk Novosibirsk Barnaul Tomsk Novokuznetsk Krasnoyarsk Irkutsk Chita Yakutsk Khandyga Vladivostok Ust-Nera Magadan Sakhalin Srednekolymsk Kamchatka Anadyr|KZ:Almaty Qyzylorda Aqtobe Aqtau Atyrau Oral Qostanay|UZ:Tashkent Samarkand|GE:Tbilisi|AM:Yerevan|AZ:Baku|JP:Tokyo|KR:Seoul|CN:Shanghai Urumqi Chongqing Harbin|TW:Taipei|HK:Hong_Kong|MO:Macau|MN:Ulaanbaatar Hovd|PH:Manila|VN:Ho_Chi_Minh Saigon|TH:Bangkok|MY:Kuala_Lumpur Kuching|SG:Singapore|ID:Jakarta Pontianak Makassar Jayapura|IN:Kolkata Calcutta|PK:Karachi|BD:Dhaka|LK:Colombo|NP:Kathmandu Katmandu|MM:Yangon Rangoon|KH:Phnom_Penh|LA:Vientiane|AE:Dubai|SA:Riyadh|QA:Qatar|KW:Kuwait|BH:Bahrain|OM:Muscat|IL:Jerusalem Tel_Aviv|JO:Amman|LB:Beirut|SY:Damascus|IQ:Baghdad|IR:Tehran|YE:Aden|EG:Cairo|MA:Casablanca|DZ:Algiers|TN:Tunis|LY:Tripoli|NG:Lagos|ZA:Johannesburg|KE:Nairobi|GH:Accra|ET:Addis_Ababa|AU:Sydney Melbourne Brisbane Perth Adelaide Hobart Darwin Lord_Howe Broken_Hill Lindeman Eucla Canberra|NZ:Auckland Chatham';
+  s.split('|').forEach(function(g){var p=g.split(':');p[1].split(' ').forEach(function(c){m[c]=p[0];});});return m;})();
+function stLoc(){return (window.LLC&&LLC[window.LNG])||'en-GB';}
+function stCountry(c){try{return new Intl.DisplayNames([stLoc()],{type:'region'}).of(c)||c;}catch(e){return c;}}
+function stLangName(c,site){
+  if(site&&window.LGS){var g=LGS.filter(function(x){return x[0]===c;})[0];if(g)return g[1];}
+  try{return new Intl.DisplayNames([stLoc()],{type:'language'}).of(c)||c;}catch(e){return c;}}
+function stGroup(kind){
+  var m={};(STB||[]).forEach(function(r){if(r.kind!==kind)return;var k=r.val||'';
+    if(kind==='tz')k=TZC[k.split('/').pop()]||'';m[k]=(m[k]||0)+(+r.visitors||0);});
+  var L=Object.keys(m).map(function(k){return {k:k,v:m[k]};}).sort(function(a,b){return (b.k?1:0)-(a.k?1:0)||b.v-a.v;});
+  var known=L.filter(function(x){return x.k;}),un=L.filter(function(x){return !x.k;});
+  if(known.length>10){var o=known.splice(9);known.push({k:'*',v:o.reduce(function(s,x){return s+x.v;},0)});}
+  return known.concat(un);}
+function stRank(title,kind,note){
+  var L=stGroup(kind);if(!L.length)return '';var tot=L.reduce(function(s,x){return s+x.v;},0)||1,max=Math.max.apply(null,L.map(function(x){return x.v;}))||1;
+  return '<div class="pnrk"><h3 class="pnsth">'+esc(title)+'</h3><ul>'+L.map(function(x){
+    var nm=x.k==='*'?T('Others'):!x.k?T('Unknown'):kind==='tz'?stCountry(x.k):stLangName(x.k,kind==='lang');
+    return '<li><span dir="auto">'+esc(nm)+'</span><b>'+stNum(x.v)+' <small>'+Math.round(x.v/tot*100)+'%</small></b><i style="--w:'+(x.v/max*100).toFixed(1)+'%"></i></li>';}).join('')+
+    '</ul>'+(note?'<p class="pnmeta">'+esc(note)+'</p>':'')+'</div>';}
 function stView(){
   var h='<div class="pnbar pnrng" role="group" aria-label="'+esc(T('Period'))+'">'+[30,90,365].map(function(n){
     return '<button type="button" class="pnbtn" data-a="st-rng" data-i="'+n+'" aria-pressed="'+(STD===n)+'">'+esc(T('{n} days',{n:n}))+'</button>';}).join('')+'</div>';
@@ -131,6 +153,7 @@ function stView(){
     L.map(function(r,i){var v=+r.visitors||0;
       return '<span class="pnbar1" tabindex="0" data-i="'+i+'"><i style="height:'+(v?Math.max(2,v/max*100):0)+'%"></i></span>';}).join('')+
     '</div><div class="pnchx" aria-hidden="true"><i>'+esc(stDay(L[0].day))+'</i><i>'+esc(stDay(L[L.length-1].day))+'</i></div><div class="pntip" id="pntip" hidden></div></div>';
+  if(STB&&STB.length)h+='<div class="pnrks">'+stRank(T('Countries'),'tz',T('Estimated from the browser time zone.'))+stRank(T('Site language'),'lang')+stRank(T('Browser language'),'blang')+'</div>';
   h+='<details class="pntbl"><summary>'+T('Show table')+'</summary><table><thead><tr><th>'+T('Date')+'</th><th>'+T('Visitors')+'</th><th>'+T('New visitors')+'</th><th>'+T('Page views')+'</th></tr></thead><tbody>'+
     L.slice().reverse().map(function(r){return '<tr><td>'+esc(stDay(r.day,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}))+'</td><td>'+stNum(r.visitors)+'</td><td>'+stNum(r.new_visitors)+'</td><td>'+stNum(r.views)+'</td></tr>';}).join('')+'</tbody></table></details>';
   h+='<p class="pnmeta">'+T('Anonymous count: one random code per browser, with no names, emails or IP addresses. Only visits to state1343.com are counted and known bots are skipped. Days follow UTC.')+'</p>';

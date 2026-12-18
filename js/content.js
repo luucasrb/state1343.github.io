@@ -27,9 +27,10 @@ function track(){
       id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,function(c){return (c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16);});
       localStorage.setItem('svs-vid',id);}
     fetch(API.split('/rest/')[0]+'/rest/v1/rpc/track_visit',{method:'POST',keepalive:true,
-      headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_vid:id})}).catch(function(){});
+      headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_vid:id,p_tz:tz(),p_lang:window.LNG||localStorage.getItem('svs-lang')||'en',p_blang:String(navigator.language||'').toLowerCase().split('-')[0]||null})}).catch(function(){});
   }catch(e){}}
-setTimeout(track,1500);
+function tz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||null;}catch(e){return null;}}
+setTimeout(track,3000); // espera o app.js definir o idioma (window.LNG)
 
 if(!window.fetch){apply(cached());start();return;}
 var t=setTimeout(function(){apply(cached());start();},2500);

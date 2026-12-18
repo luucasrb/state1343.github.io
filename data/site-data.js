@@ -185,7 +185,8 @@ window.SITE_DATA = {
         phases: [
           { name: "Alliance Signup",     hours: 48, alert: "all", text: "Members who want to take part must be in the alliance when this phase ends." },
           { name: "Combatant Dispatch",  hours: 48, alert: "all", text: "Pre-registered members must still be in the alliance when this phase ends to be assigned as combatants." },
-          { name: "Eve of Battle",       hours: 59, alert: "all", text: "Everyone must donate chests to complete the buffs mission." }
+          { name: "Eve of Battle",       hours: 59, alert: "all", text: "Everyone must donate chests to complete the buffs mission." },
+          { name: "Battlefield Opens",   hours: 7,  alert: "all", text: "The battlefield is open. Today is the day of the battle." }
         ]
       },
       {

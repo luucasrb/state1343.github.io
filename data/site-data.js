@@ -178,6 +178,11 @@ window.SITE_DATA = {
   specialEvents: {
     showDaysBefore: 14,             // mostrar o botão quando faltar até 14 dias
     list: [
+      /* FDT: quando a última fase termina (hoje: Fase 4, 20/12/2026 18:00 UTC), a aba FDT trava sozinha
+         (cadeado + "No upcoming events"). Para liberar no próximo evento, mude SÓ o "start" abaixo para a
+         nova data de início (UTC, "AAAA-MM-DD HH:MM"): as fases se ajustam (48 h + 48 h + 59 h + 7 h).
+         A aba destrava assim que "start" for uma data futura; o botão de eventos especiais passa a
+         aparecer quando faltarem "showDaysBefore" dias. */
       {
         type: "fdt",                    // fdt, tal ou transfer (define a aba do menu)
         name: "Frostdragon Tyrant",

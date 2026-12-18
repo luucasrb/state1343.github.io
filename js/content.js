@@ -18,6 +18,19 @@ function start(){
     var s=document.createElement('script');s.src=src;s.async=false;document.body.appendChild(s);});}
 function cached(){try{return JSON.parse(localStorage.getItem(CK)||'null');}catch(e){return null;}}
 
+/* contagem anônima de visitas: código aleatório por navegador (sem nome, e-mail ou IP); só no domínio oficial e sem robôs */
+function track(){
+  try{
+    if(location.hostname!=='state1343.com'||navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent))return;
+    var id=localStorage.getItem('svs-vid');
+    if(!/^[0-9a-f-]{36}$/.test(id||'')){
+      id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,function(c){return (c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16);});
+      localStorage.setItem('svs-vid',id);}
+    fetch(API.split('/rest/')[0]+'/rest/v1/rpc/track_visit',{method:'POST',keepalive:true,
+      headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_vid:id})}).catch(function(){});
+  }catch(e){}}
+setTimeout(track,1500);
+
 if(!window.fetch){apply(cached());start();return;}
 var t=setTimeout(function(){apply(cached());start();},2500);
 fetch(API,{headers:{apikey:KEY},cache:'no-store'})

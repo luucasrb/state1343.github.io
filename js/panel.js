@@ -12,7 +12,8 @@ function fmt(t){try{return new Intl.DateTimeFormat((window.LLC&&LLC[window.LNG])
 var TABS=[
   {k:'announcements',label:'Announcements',lead:true},
   {k:'alliances',label:'Alliances',lead:true},
-  {k:'users',label:'Users'}];
+  {k:'users',label:'Users'},
+  {k:'stats',label:'Stats'}];
 var EV=[['bearTrap','Bear Trap'],['foundryBattle','Foundry Battle'],['crazyJoe','Crazy Joe'],['canyonClash','Canyon Clash']];
 
 var dlg=null,sb=null,ROWS={},TAB='announcements',VIEW='list',EDIT=null,CONF=null,HIST=null,MSG=null,BUSY=false,LOADING=false;
@@ -56,6 +57,7 @@ function build(){
   dlg.setAttribute('aria-labelledby','pnt');document.body.appendChild(dlg);
   dlg.addEventListener('click',onClick);dlg.addEventListener('submit',onSubmit);
   dlg.addEventListener('change',function(e){var s=e.target.closest('select[data-u]');if(s)usSet(s.getAttribute('data-u'),{role:s.value,role_locked:true});});
+  ['mouseover','mouseout','focusin','focusout'].forEach(function(n){dlg.addEventListener(n,stTip);});
   dlg.addEventListener('input',function(e){if(e.target.id==='pnus')usSearch(e.target.value);});
   dlg.addEventListener('scroll',function(e){if(e.target.classList&&e.target.classList.contains('pnb'))usNear();},true);}
 
@@ -64,7 +66,7 @@ function open(){
   if(!dlg)build();
   if(!can(TAB))TAB=TABS.filter(function(x){return can(x.k);})[0].k;
   VIEW='list';EDIT=null;CONF=null;HIST=null;MSG=null;
-  render();if(!dlg.open)dlg.showModal();load().then(function(){if(TAB==='users')usLoad();});}
+  render();if(!dlg.open)dlg.showModal();load().then(function(){if(TAB==='users')usLoad();if(TAB==='stats')stLoad();});}
 
 function render(){
   if(!dlg)return;
@@ -101,8 +103,47 @@ function body(){
   if(TAB==='announcements')return VIEW==='form'?anForm():anList();
   if(TAB==='alliances')return VIEW==='form'?alForm():alList();
   if(TAB==='users')return usView();
+  if(TAB==='stats')return stView();
   return '<p class="pnmeta">'+T('Coming soon')+'</p>';}
 
+
+/* ---------- estatísticas de visitas (só admin) ---------- */
+var ST=null,STT=null,STD=30,STSEQ=0;
+function stLoad(){
+  ST=null;STT=null;render();var seq=++STSEQ;
+  Promise.all([sb.rpc('visit_stats',{p_days:STD}),sb.rpc('visit_totals')]).then(function(r){
+    if(seq!==STSEQ)return;if(r[0].error)throw r[0].error;if(r[1].error)throw r[1].error;
+    ST=r[0].data||[];STT=(r[1].data||[])[0]||{};if(TAB==='stats')render();})
+  .catch(function(){if(seq!==STSEQ)return;ST=[];STT={};MSG={err:'Could not load. Check your connection and try again.'};if(TAB==='stats')render();});}
+function stDay(d,o){try{return new Intl.DateTimeFormat((window.LLC&&LLC[window.LNG])||'en-GB',o||{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));}catch(e){return d;}}
+function stNum(n){try{return new Intl.NumberFormat((window.LLC&&LLC[window.LNG])||'en-GB').format(+n||0);}catch(e){return String(+n||0);}}
+function stTile(lab,v,sub){return '<div class="pnst"><span>'+esc(lab)+'</span><b>'+stNum(v)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>';}
+function stView(){
+  var h='<div class="pnbar pnrng" role="group" aria-label="'+esc(T('Period'))+'">'+[30,90,365].map(function(n){
+    return '<button type="button" class="pnbtn" data-a="st-rng" data-i="'+n+'" aria-pressed="'+(STD===n)+'">'+esc(T('{n} days',{n:n}))+'</button>';}).join('')+'</div>';
+  if(!ST)return h+'<p class="pnmeta">'+T('Loading…')+'</p>';
+  if(!ST.length)return h;
+  var L=ST,today=L[L.length-1]||{},t=STT||{};
+  h+='<div class="pnsts">'+stTile(T('Today'),today.visitors,T('{n} new',{n:stNum(today.new_visitors)}))+stTile(T('Last 7 days'),t.d7)+stTile(T('Last 30 days'),t.d30)+
+     stTile(T('All time'),t.total,t.since?T('Since {date}',{date:stDay(t.since,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}):'')+'</div>';
+  var max=1;L.forEach(function(r){if(+r.visitors>max)max=+r.visitors;});
+  h+='<h3 class="pnsth">'+T('Visitors per day')+'</h3><div class="pnch" style="--n:'+L.length+'"><span class="pnchy" aria-hidden="true"><i>'+stNum(max)+'</i><i>0</i></span><div class="pnchb" role="img" aria-label="'+esc(T('Visitors per day'))+'">'+
+    L.map(function(r,i){var v=+r.visitors||0;
+      return '<span class="pnbar1" tabindex="0" data-i="'+i+'"><i style="height:'+(v?Math.max(2,v/max*100):0)+'%"></i></span>';}).join('')+
+    '</div><div class="pnchx" aria-hidden="true"><i>'+esc(stDay(L[0].day))+'</i><i>'+esc(stDay(L[L.length-1].day))+'</i></div><div class="pntip" id="pntip" hidden></div></div>';
+  h+='<details class="pntbl"><summary>'+T('Show table')+'</summary><table><thead><tr><th>'+T('Date')+'</th><th>'+T('Visitors')+'</th><th>'+T('New visitors')+'</th><th>'+T('Page views')+'</th></tr></thead><tbody>'+
+    L.slice().reverse().map(function(r){return '<tr><td>'+esc(stDay(r.day,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}))+'</td><td>'+stNum(r.visitors)+'</td><td>'+stNum(r.new_visitors)+'</td><td>'+stNum(r.views)+'</td></tr>';}).join('')+'</tbody></table></details>';
+  h+='<p class="pnmeta">'+T('Anonymous count: one random code per browser, with no names, emails or IP addresses. Only visits to state1343.com are counted and known bots are skipped. Days follow UTC.')+'</p>';
+  return h;}
+function stTip(e){
+  var tip=dlg&&dlg.querySelector('#pntip');if(!tip||!ST)return;
+  var b=e.target.closest&&e.target.closest('.pnbar1');
+  if(!b||e.type==='mouseout'||e.type==='focusout'){tip.hidden=true;return;}
+  var r=ST[+b.getAttribute('data-i')];if(!r)return;
+  tip.innerHTML='<b>'+esc(stDay(r.day,{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}))+'</b>'+
+    esc(T('Visitors'))+': '+stNum(r.visitors)+'<br>'+esc(T('New visitors'))+': '+stNum(r.new_visitors)+'<br>'+esc(T('Page views'))+': '+stNum(r.views);
+  tip.hidden=false;var c=b.parentNode.parentNode.getBoundingClientRect(),k=b.getBoundingClientRect(),w=tip.offsetWidth;
+  var x=k.left-c.left+k.width/2-w/2;tip.style.left=Math.max(0,Math.min(c.width-w,x))+'px';}
 /* ---------- anúncios ---------- */
 function anItems(){var L=data('announcements');return Array.isArray(L)?L:[];}
 function anList(){
@@ -216,7 +257,8 @@ function onClick(e){
   if(BUSY)return;
   if((a==='an-del'||a==='an-del-yes'||a==='h-res'||a==='h-yes')&&!adm())return;
   if(a!=='conf-no'&&a!=='an-del'&&a!=='h-res')MSG=null;
-  if(a==='tab'){TAB=b.getAttribute('data-k');VIEW='list';EDIT=null;CONF=null;if(TAB==='users'){usLoad();return;}}
+  if(a==='tab'){TAB=b.getAttribute('data-k');VIEW='list';EDIT=null;CONF=null;if(TAB==='users'){usLoad();return;}if(TAB==='stats'){stLoad();return;}}
+  else if(a==='st-rng'){STD=+i;stLoad();return;}
   else if(a==='u-auto'){usSet(b.getAttribute('data-id'),{role_locked:false});return;}
   else if(a==='u-more'){usPage(false);return;}
   else if(a==='back'){VIEW=VIEW==='hist'?'list':'list';EDIT=null;CONF=null;}

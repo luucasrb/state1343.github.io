@@ -46,11 +46,12 @@ function sync(ses){var pt=ses.provider_token,k=pt?pt.slice(-16):'',old='';
   return sb.functions.invoke('discord-sync',{body:{provider_token:pt}})
     .then(function(r){if(!r.error){try{localStorage.setItem('svs-dsync',k);}catch(e){}}})
     .catch(function(){});}
-function prof(u){return sb.from('profiles').select('role,display_name,avatar_url').eq('id',u.id).maybeSingle()
+function prof(u){return sb.from('profiles').select('role,display_name,server_nick,avatar_url').eq('id',u.id).maybeSingle()
   .then(function(r){if(U&&U.id===u.id){P=r.data||{};render();}},function(){if(U&&U.id===u.id){P={};render();}});}
 
+/* nome exibido: apelido no servidor do estado; se não houver, o nome do Discord */
 function meta(){var m=U&&U.user_metadata||{};
-  return{name:(P&&P.display_name)||(m.custom_claims&&m.custom_claims.global_name)||m.full_name||m.name||'Discord',
+  return{name:(P&&P.server_nick)||(P&&P.display_name)||(m.custom_claims&&m.custom_claims.global_name)||m.full_name||m.name||'Discord',
          av:(P&&P.avatar_url)||m.avatar_url||'',role:(P&&P.role)||'visitor'};}
 var ROLE={visitor:'Visitor',member:'Member',leader:'Leader',admin:'Admin'};
 

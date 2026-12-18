@@ -58,7 +58,8 @@ function build(){
   dlg.setAttribute('aria-labelledby','pnt');document.body.appendChild(dlg);
   dlg.addEventListener('click',onClick);dlg.addEventListener('submit',onSubmit);
   dlg.addEventListener('change',function(e){var s=e.target.closest('select[data-u]');if(s)usSet(s.getAttribute('data-u'),{role:s.value,role_locked:true});});
-  dlg.addEventListener('input',function(e){if(e.target.id==='pnus'){USQ=e.target.value;var l=dlg.querySelector('#pnusl');if(l)l.innerHTML=usRows();}});}
+  dlg.addEventListener('input',function(e){if(e.target.id==='pnus')usSearch(e.target.value);});
+  dlg.addEventListener('scroll',function(e){if(e.target.classList&&e.target.classList.contains('pnb'))usNear();},true);}
 
 function open(){
   if(!window.SB_AUTH||!(role()==='leader'||role()==='admin'))return;
@@ -219,6 +220,7 @@ function onClick(e){
   if(a!=='conf-no'&&a!=='an-del'&&a!=='h-res')MSG=null;
   if(a==='tab'){TAB=b.getAttribute('data-k');VIEW='list';EDIT=null;CONF=null;if(TAB==='users'){usLoad();return;}}
   else if(a==='u-auto'){usSet(b.getAttribute('data-id'),{role_locked:false});return;}
+  else if(a==='u-more'){usPage(false);return;}
   else if(a==='back'){VIEW=VIEW==='hist'?'list':'list';EDIT=null;CONF=null;}
   else if(a==='conf-no')CONF=null;
   else if(a==='hist'){VIEW='hist';CONF=null;loadHist();return;}
@@ -234,43 +236,67 @@ function onSubmit(e){
   e.preventDefault();if(BUSY)return;MSG=null;var f=e.target;
   if(f.getAttribute('data-f')==='an')anSave(f);else if(f.getAttribute('data-f')==='al')alSave(f);}
 
-/* ---------- usuários (só admin): papel manual ou automático (Discord) ---------- */
-var US=null,USQ='';
+/* ---------- usuários (só admin): papel manual ou automático (Discord) ----------
+   Lista paginada no servidor (lotes de USP), ordenada por papel e nome; busca por nome ou ID no servidor. */
+var US=null,USQ='',USN=null,USMORE=false,USBUSY=false,USP=50,UST=null,USSEQ=0;
 var UR=[['visitor','Visitor'],['member','Member'],['leader','Leader']];
-function usLoad(){
-  US=null;render();
-  sb.from('profiles').select('id,display_name,discord_id,avatar_url,role,role_locked,discord_checked_at,created_at').order('display_name')
-    .then(function(r){if(r.error)throw r.error;US=r.data||[];render();})
-    .catch(function(){US=[];MSG={err:'Could not load. Check your connection and try again.'};render();});}
-function usRows(){
-  var q=USQ.trim().toLowerCase(),ord={admin:0,leader:1,member:2,visitor:3};
-  var L=(US||[]).filter(function(u){return !q||String(u.display_name||'').toLowerCase().indexOf(q)>-1||String(u.discord_id||'').indexOf(q)>-1;})
-    .sort(function(a,b){return (ord[a.role]-ord[b.role])||String(a.display_name||'').localeCompare(String(b.display_name||''));});
-  if(!L.length)return '<li><span class="pnmeta">'+T('No users found.')+'</span></li>';
-  return L.map(function(u){
-    var who='<div class="pnus"><img src="'+esc(u.avatar_url||'')+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility=\'hidden\'"><div class="pnli"><b dir="auto">'+esc(u.display_name||'?')+'</b><small>'+esc(u.discord_id||'')+' · '+(u.discord_checked_at?esc(T('Last check: {date}',{date:fmt(u.discord_checked_at)})):T('Never checked'))+'</small></div></div>';
-    var ctl;
-    if(u.role==='admin')ctl='<span class="acr acr-admin">'+T('Admin')+'</span>';
-    else ctl='<select class="inp pnsel" data-u="'+esc(u.id)+'" aria-label="'+esc(T('Role')+': '+(u.display_name||''))+'">'+UR.map(function(r){return '<option value="'+r[0]+'"'+(u.role===r[0]?' selected':'')+'>'+T(r[1])+'</option>';}).join('')+'</select>'+
-      (u.role_locked?'<span class="pntag" title="'+esc(T('Set manually. The Discord check will not change it.'))+'">'+T('Manual')+'</span><button type="button" class="pnbtn" data-a="u-auto" data-id="'+esc(u.id)+'">'+T('Use Discord role')+'</button>'
-                    :'<span class="pntag auto">'+T('Automatic (Discord)')+'</span>');
-    return '<li>'+who+'<div class="pnact">'+ctl+'</div></li>';}).join('');}
-function usView(){
+var UCOLS='id,display_name,server_nick,discord_id,avatar_url,role,role_locked,discord_checked_at';
+function usQuery(from){
+  var q=sb.from('profiles').select(UCOLS).order('role',{ascending:false}).order('display_name',{ascending:true}).range(from,from+USP-1);
+  var s=USQ.trim().replace(/[,()%*\\"]/g,'');   // caracteres especiais da sintaxe de filtro
+  if(s)q=q.or('server_nick.ilike.%'+s+'%,display_name.ilike.%'+s+'%,discord_id.ilike.%'+s+'%');
+  return q;}
+function usCounts(){
+  USN=null;
+  Promise.all(['admin','leader','member','visitor'].map(function(r){
+    return sb.from('profiles').select('id',{count:'exact',head:true}).eq('role',r).then(function(x){if(x.error)throw x.error;return x.count||0;});}))
+    .then(function(c){USN={admin:c[0],leader:c[1],member:c[2],visitor:c[3]};var m=dlg.querySelector('#pnusn');if(m)m.innerHTML=usCountTx();})
+    .catch(function(){});}
+function usCountTx(){if(!USN)return T('Loading…');return ['admin','leader','member','visitor'].map(function(r){return T(r.charAt(0).toUpperCase()+r.slice(1))+': '+USN[r];}).join(' · ');}
+function usLoad(){US=null;USMORE=false;render();usCounts();usPage(true);}
+function usPage(reset){
+  if(USBUSY&&!reset)return;USBUSY=true;var seq=++USSEQ,from=reset?0:(US||[]).length;
+  usQuery(from).then(function(r){if(seq!==USSEQ)return;if(r.error)throw r.error;var L=r.data||[];
+      US=reset?L:(US||[]).concat(L);USMORE=L.length===USP;USBUSY=false;usList();})
+    .catch(function(){if(seq!==USSEQ)return;USBUSY=false;if(!US)US=[];MSG={err:'Could not load. Check your connection and try again.'};usList();flash();});}
+function usRow(u){
+  var who='<div class="pnus"><img src="'+esc(u.avatar_url||'')+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility=\'hidden\'"><div class="pnli"><b dir="auto">'+esc(u.server_nick||u.display_name||'?')+'</b><small><span dir="auto">'+esc(T('Discord: {name}',{name:u.display_name||'?'}))+'</span> · '+esc(u.discord_id||'')+'</small><small>'+(u.server_nick?'':T('No nickname in the State #1343 server')+' · ')+(u.discord_checked_at?esc(T('Last check: {date}',{date:fmt(u.discord_checked_at)})):T('Never checked'))+'</small></div></div>';
+  var ctl;
+  if(u.role==='admin')ctl='<span class="acr acr-admin">'+T('Admin')+'</span>';
+  else ctl='<select class="inp pnsel" data-u="'+esc(u.id)+'" aria-label="'+esc(T('Role')+': '+(u.server_nick||u.display_name||''))+'">'+UR.map(function(r){return '<option value="'+r[0]+'"'+(u.role===r[0]?' selected':'')+'>'+T(r[1])+'</option>';}).join('')+'</select>'+
+    (u.role_locked?'<span class="pntag" title="'+esc(T('Set manually. The Discord check will not change it.'))+'">'+T('Manual')+'</span><button type="button" class="pnbtn" data-a="u-auto" data-id="'+esc(u.id)+'">'+T('Use Discord role')+'</button>'
+                  :'<span class="pntag auto">'+T('Automatic (Discord)')+'</span>');
+  return '<li>'+who+'<div class="pnact">'+ctl+'</div></li>';}
+function usListHtml(){
   if(!US)return '<p class="pnmeta">'+T('Loading…')+'</p>';
-  var n={};US.forEach(function(u){n[u.role]=(n[u.role]||0)+1;});
-  var h='<p class="pnmeta">'+['admin','leader','member','visitor'].map(function(r){return T(r.charAt(0).toUpperCase()+r.slice(1))+': '+(n[r]||0);}).join(' · ')+'</p>';
+  var h='<ul class="pnl" id="pnusl">'+(US.length?US.map(usRow).join(''):'<li><span class="pnmeta">'+T('No users found.')+'</span></li>')+'</ul>';
+  if(USMORE)h+='<div class="pnmore" id="pnusm"><button type="button" class="pnbtn" data-a="u-more"'+(USBUSY?' disabled':'')+'>'+T(USBUSY?'Loading…':'Load more')+'</button></div>';
+  return h;}
+/* atualiza só a lista (mantém o foco na busca) e observa o fim para carregar o próximo lote */
+function usList(){
+  var w=dlg&&dlg.querySelector('#pnusw');if(!w)return;w.innerHTML=usListHtml();
+  usNear();}
+/* perto do fim da rolagem (ou lista curta demais para rolar): carrega o próximo lote */
+function usNear(){
+  var b=dlg&&dlg.querySelector('.pnb');if(!b||TAB!=='users'||!USMORE||USBUSY)return;
+  if(b.scrollTop+b.clientHeight>=b.scrollHeight-250)usPage(false);}
+function usView(){
+  var h='<p class="pnmeta" id="pnusn">'+usCountTx()+'</p>';
   h+='<p class="pnmeta">'+T('Changing a role here sets it manually: the Discord check at login will no longer change it.')+'</p>';
-  h+='<input class="inp pnsrch" id="pnus" type="search" autocomplete="off" placeholder="'+esc(T('Search by name or Discord ID'))+'" value="'+esc(USQ)+'">';
-  return h+'<ul class="pnl" id="pnusl">'+usRows()+'</ul>';}
+  h+='<input class="inp pnsrch" id="pnus" type="search" autocomplete="off" placeholder="'+esc(T('Search by nickname, Discord name or ID'))+'" value="'+esc(USQ)+'">';
+  setTimeout(usList,0);
+  return h+'<div id="pnusw">'+usListHtml()+'</div>';}
+function usSearch(v){USQ=v;clearTimeout(UST);UST=setTimeout(function(){US=null;USMORE=false;usList();usPage(true);},300);}
 function usSet(id,ch){
   if(BUSY||!adm())return;BUSY=true;MSG=null;flash();
+  var old=null;(US||[]).forEach(function(u){if(u.id===id)old=u.role;});
   sb.from('profiles').update(ch).eq('id',id).select('id,role,role_locked').single()
     .then(function(r){if(r.error)throw r.error;
       US.forEach(function(u){if(u.id===id){u.role=r.data.role;u.role_locked=r.data.role_locked;}});
+      if(USN&&old&&old!==r.data.role){USN[old]--;USN[r.data.role]++;}
       BUSY=false;MSG={saved:ch.role_locked===false?'The role will be updated from Discord at the next login.':'Saved.'};
-      render();})
-    .catch(function(){BUSY=false;MSG={err:'Could not save. Check your connection and try again.'};
-      var l=dlg.querySelector('#pnusl');if(l)l.innerHTML=usRows();flash();});}
+      var m=dlg.querySelector('#pnusn');if(m)m.innerHTML=usCountTx();usList();flash();})
+    .catch(function(){BUSY=false;MSG={err:'Could not save. Check your connection and try again.'};usList();flash();});}
 
 window.svsPanel={open:open,render:render};
 })();

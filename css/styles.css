@@ -917,3 +917,10 @@ footer{padding-bottom:96px!important}
 .pntag.auto{border-color:var(--line);color:var(--muted)}
 .pnsrch{border-radius:8px;margin:0 0 10px}
 .pnmore{display:flex;justify-content:center;padding:12px 0 4px}
+/* painel: fonte Inter, sóbria e leve (o arquivo da fonte só é baixado quando o painel abre) */
+.pnd,.pnd *{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important;font-weight:400!important;letter-spacing:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.pnd .pnh h2{font-size:20px;font-weight:500!important;text-transform:none}
+.pnd .pnb h3{font-size:17px;font-weight:500!important;text-transform:none}
+.pnd .pntab[aria-selected=true]{font-weight:500!important}
+.pnd .lab{text-transform:none;letter-spacing:0;font-size:13px;color:var(--muted)}
+.pnd .pnmeta,.pnd .pnli small,.pnd .pnfl small,.pnd .lab{font-weight:300!important}

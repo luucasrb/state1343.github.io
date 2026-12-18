@@ -94,7 +94,10 @@ function login(){BUSY=true;ERR='';panel();
     .then(function(r){if(r&&r.error)throw r.error;})
     .catch(function(){BUSY=false;ERR=T('Login failed. Please try again.');render();panel();});}
 function logout(){BUSY=true;panel();
-  lib().then(function(c){return c.auth.signOut();})
+  lib().then(function(c){
+      /* avisa a função (alerta "saiu") antes de encerrar a sessão; no máximo 3 s de espera */
+      var ping=c.functions.invoke('discord-sync',{body:{action:'logout'}}).catch(function(){});
+      return Promise.race([ping,new Promise(function(r){setTimeout(r,3000);})]).then(function(){return c.auth.signOut();});})
     .catch(function(){}).then(function(){BUSY=false;U=null;P=null;ST='out';render();toggle(false,true);});}
 
 function pos(){if(pnl.hidden)return;var t=document.getElementById('top'),vw=document.documentElement.clientWidth,w=pnl.offsetWidth,br=btn.getBoundingClientRect(),tl=t.getBoundingClientRect().left;

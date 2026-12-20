@@ -44,6 +44,7 @@ function publish(k,val){
       return sb.from('site_content').upsert({key:k,data:val}).select('key,data,updated_at,updated_by_name').single();})
     .then(function(r){if(r.error)throw r.error;
       ROWS[k]=r.data;(window.SITE_DATA=window.SITE_DATA||{})[k]=clone(r.data.data);cacheRow(r.data);
+      try{sb.functions.invoke('publish-notify',{body:{key:k}}).catch(function(){});}catch(e){} /* aviso no Discord; falha não atrapalha a publicação */
       if(k==='announcements'&&window.renderAn)renderAn();
       BUSY=false;VIEW='list';EDIT=null;CONF=null;HIST=null;MSG={ok:true,reload:k!=='announcements'};render();})
     .catch(function(e){BUSY=false;

@@ -1099,3 +1099,9 @@ footer{padding-bottom:96px!important}
 .tlh2.b+.tlit li::marker{color:var(--ok,#3ecf8e)}
 .tlk:disabled{cursor:not-allowed;opacity:.55}
 .tlk:disabled:hover{transform:none;filter:none}
+/* Batalha do Castelo acontecendo: botão chamativo (vermelho, pulsando) com ícone de espadas e ponto de alerta */
+#t-clock.live{--c:#FF4A3D;border-color:#FF4A3D;color:var(--text);background:linear-gradient(180deg,rgba(255,74,61,.34),rgba(255,74,61,.1));animation:tlivep 1.8s ease-out infinite}
+#t-clock.live>svg:first-child{background:#FF4A3D;color:#fff}
+#t-clock.live::after{content:"";position:absolute;top:8px;inset-inline-end:8px;width:12px;height:12px;border-radius:50%;background:#FF4A3D;border:2px solid var(--panel);animation:tcpulse 1.4s ease-out infinite}
+@keyframes tlivep{0%{box-shadow:0 0 0 0 rgba(255,74,61,.55)}70%,100%{box-shadow:0 0 0 10px rgba(255,74,61,0)}}
+@media (prefers-reduced-motion:reduce){#t-clock.live,#t-clock.live::after{animation:none}}

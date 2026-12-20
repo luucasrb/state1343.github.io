@@ -430,6 +430,8 @@ function tick(){
   document.getElementById('nbcb').classList.toggle('live',live);
   var pst=st-CYC,tls=(t<pst+10*36e5)?pst:st; // após o fim da Batalha do Castelo, a linha do tempo ainda mostra a Invasão final
   tlTick(t,tls);
+  var svs=t>=pd&&t<st+DUR,tl=document.getElementById('t-clock-l'),tx=svs?'1343 VS '+(OPP||_t('TBD')):_t('Next battle');if(tl&&tl.textContent!==tx)tl.textContent=tx;
+  var tc=document.getElementById('t-clock');if(tc&&tc.classList.contains('live')!==live){tc.classList.toggle('live',live);tc.firstChild.innerHTML=live?'<path d="M4 4l11 11M12.5 17.5l5-5M15 15l4 4M20 4L9 15M11.5 17.5l-5-5M9 15l-4 4"/>':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';} // SvS em andamento (da preparação ao fim da batalha): o botão mostra o adversário
   E('pdl',_t(t<pd?'STARTS IN':(t>=pe?'PHASE':'IN PROGRESS · ENDS IN')));E('pdc',t<pd?cf(pd-t):(t>=pe?_t('Completed'):cf(pe-t)));
   var r=Math.max(0,Math.ceil((rtEnd-now)/1000));
   document.getElementById('rt').textContent=p2(Math.floor(r/60))+':'+p2(r%60);

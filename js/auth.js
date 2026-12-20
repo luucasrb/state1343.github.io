@@ -56,6 +56,7 @@ function meta(){var m=U&&U.user_metadata||{};
 var ROLE={visitor:'Visitor',member:'Member',leader:'Leader',admin:'Admin'};
 
 function render(){
+  if(WD){if(ST==='in')wlClose();else wlFill();}
   var i=meta(),img=btn.querySelector('.tav'),nm=btn.querySelector('.tnm'),lbl;
   btn.classList.toggle('in',ST==='in');
   btn.classList.toggle('hav',ST==='in'&&!!i.av);
@@ -122,6 +123,39 @@ document.addEventListener('click',function(e){if(pnl.hidden)return;if(e.target.i
 
 window.acRender=render; // chamado pelo app.js ao trocar de idioma
 window.SB_AUTH={client:function(){return lib();},login:login,name:function(){return ST==='in'?meta().name:'';},user:function(){return U;},role:function(){return ST==='in'?meta().role:null;}};
+
+/* ---- convite para entrar com Discord (modal) ----
+   Só aparece para quem NÃO está logado, depois de 1,5 s na página e após a primeira interação (rolagem, toque, tecla):
+   assim não atrapalha quem acabou de chegar nem robôs de busca. "Maybe later"/× esconde só nesta visita;
+   marcar "Don't show again this week" esconde por 7 dias (localStorage 'svs-wel'). */
+var WK='svs-wel',WS='svs-wel-s',WD=null,WREADY=false,WOFF=false;
+function wlSkip(){try{return +localStorage.getItem(WK)>Date.now()||!!sessionStorage.getItem(WS);}catch(e){return true;}}
+function wlFill(){
+  var dc=document.querySelector('.tdc svg'),pw=WD.querySelector('#wlw'),ck=!!(pw&&pw.checked);
+  WD.setAttribute('aria-label',T('Welcome to State #1343'));
+  WD.innerHTML='<button type="button" class="agx wlx" id="wlx" aria-label="'+T('Close')+'">×</button>'+
+    '<div class="wlh"><h2 id="wlt">'+T('Welcome to State #1343')+'</h2></div>'+
+    '<p class="wlp">'+T('Log in with Discord to unlock the parts of the site made for our players.')+'</p>'+
+    '<ul class="wlu"><li>'+T('My rally and the Full guide, made for State #1343 members')+'</li><li>'+T('Your role is set automatically from our Discord server')+'</li><li>'+T('We never post anything on your behalf')+'</li></ul>'+
+    '<button type="button" class="acb acd" id="wlg">'+(dc?dc.outerHTML:'')+'<span>'+T('Log in with Discord')+'</span></button>'+
+    '<label class="wlk"><input type="checkbox" id="wlw"> <span>'+T("Don't show again this week")+'</span></label>'+
+    '<button type="button" class="wlb" id="wll">'+T('Maybe later')+'</button>';
+    if(ck)WD.querySelector('#wlw').checked=true;
+  WD.querySelector('#wlx').onclick=WD.querySelector('#wll').onclick=function(){wlClose();};
+  WD.querySelector('#wlg').onclick=function(){wlClose();login();};}
+function wlClose(){
+  if(!WD)return;var w=WD.querySelector('#wlw');
+  try{sessionStorage.setItem(WS,'1');if(w&&w.checked)localStorage.setItem(WK,String(Date.now()+7*864e5));}catch(e){}
+  var d=WD;WD=null;WOFF=true;if(d.open)d.close();d.remove();}
+function wlTry(){
+  if(!WREADY||WOFF||WD)return;
+  if(ST==='in'||has(SK)||BACK||FAIL||wlSkip()||typeof HTMLDialogElement==='undefined'){WOFF=true;return;}
+  if(document.querySelector('dialog[open]')||!pnl.hidden)return; // outra janela aberta: tenta na próxima interação
+  WD=document.createElement('dialog');WD.className='gdm wlm';WD.setAttribute('aria-labelledby','wlt');
+  WD.addEventListener('cancel',function(e){e.preventDefault();wlClose();});
+  document.body.appendChild(WD);wlFill();WD.showModal();var g=WD.querySelector('#wlg');if(g)g.focus();}
+['pointerdown','keydown','scroll','touchstart'].forEach(function(n){window.addEventListener(n,wlTry,{passive:true});});
+setTimeout(function(){WREADY=true;},1500);
 
 render();
 if(BACK||has(SK))lib().catch(function(){});

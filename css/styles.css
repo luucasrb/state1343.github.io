@@ -974,3 +974,21 @@ footer{padding-bottom:96px!important}
 #agb .bdg.bte[data-k=both]{background:#E5302A;color:#fff}
 [dir=rtl] #agb .bdg.bte{right:auto;left:-6px}
 .evsg .bdg,.agtab .bdg{animation:none}
+
+/* ---- modal de convite para entrar com Discord ---- */
+.wlm{position:fixed;padding:22px 20px 18px;max-width:min(420px,calc(100vw - 24px))}
+.wlm::backdrop{background:rgba(5,8,18,.7)}
+.wlx{position:absolute;top:10px;inset-inline-end:10px}
+.wlh{margin:0 38px 10px 0}
+.wlh h2{margin:0;font-family:'Oswald',sans-serif;font-size:22px;line-height:1.15;text-transform:uppercase}
+.wli{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#5865F2;color:#fff}
+.wli svg{width:26px;height:26px;fill:currentColor}
+.wlp{margin:0 0 10px;color:var(--text)}
+.wlu{margin:0 0 16px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:14px}
+.wlu li{position:relative;padding-inline-start:22px}
+.wlu li::before{content:"";position:absolute;inset-inline-start:2px;top:.4em;width:10px;height:6px;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+.wlk{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:14px;color:var(--muted);cursor:pointer}
+.wlk input{width:18px;height:18px;accent-color:var(--gold);flex:none}
+.wlb{display:block;width:100%;padding:10px;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.wlb:hover{color:var(--text)}
+.wlb:focus-visible,.wlk input:focus-visible{outline:3px solid var(--ice);outline-offset:2px}

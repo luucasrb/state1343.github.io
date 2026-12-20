@@ -282,6 +282,7 @@ window.lkAuth=function(role){
   var lead=role==='leader'||role==='admin';
   if(!lead&&role!=='pending'&&LKL)lkLockLeaders();
   if(!role)LKA='';
+  tlLock();
   if(lead&&!LKL&&LKA!==role&&window.SB_AUTH&&window.crypto&&crypto.subtle){LKA=role;LKP=true;
     SB_AUTH.client().then(function(c){return c.from('site_secrets').select('value').eq('key','leaders_passcode').maybeSingle();})
       .then(function(r){if(r&&r.data&&r.data.value)return lkDecrypt(r.data.value).then(function(t){
@@ -306,16 +307,97 @@ document.getElementById('lkf').onsubmit=function(e){
 document.getElementById('lkdc').onclick=function(){if(window.SB_AUTH)SB_AUTH.login();};
 try{var sc=sessionStorage.getItem('svs-lk');if(sc&&window.crypto&&crypto.subtle)lkCode(sc).catch(function(){sessionStorage.removeItem('svs-lk');});}catch(e){}
 var LSX={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
-var CK=['Troops healed and training queues running','Heroes and pets set for your role','Checked your rally slot in the My rally tab','Joined the alliance chat and voice channel','Battle start time confirmed in UTC','Marches ready and no troops busy elsewhere'],ckd=[];
-try{ckd=JSON.parse(LSX.get('svs-ck')||'[]');}catch(e){ckd=[];}
+/* Checklist pré-batalha: itens por grupo; o estado fica salvo por id (svs-ck2), então reordenar não bagunça */
+var CKG=[['PREPARATION PHASE',[['a','Do your daily Preparation tasks to score points'],['b','Save speedups and healing items for the battle'],['c','Train enough troops to match the troop ratio'],['h','Read the latest announcements and join our Discord']]],
+         ['Battle day',[['d','Heal all your wounded troops'],['e','Set your heroes and gear for your role'],['f','Check your rally role in My rally or the Full guide'],['g','Be online and in Discord when the battle starts']]]],ckd=[];
+try{ckd=JSON.parse(LSX.get('svs-ck2')||'[]');if(!Array.isArray(ckd))ckd=[];}catch(e){ckd=[];}
+function ckSave(){LSX.set('svs-ck2',JSON.stringify(ckd));}
 function renderChk(){
-  var el=document.getElementById('chk');el.innerHTML='';
-  CK.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.className='ck';var on=ckd.indexOf(i)>-1;b.setAttribute('aria-pressed',String(on));b.innerHTML='<span class="bx" aria-hidden="true">'+(on?'✓':'')+'</span><span>'+_t(t)+'</span>';
-    b.onclick=function(){var j=ckd.indexOf(i);if(j>-1)ckd.splice(j,1);else ckd.push(i);LSX.set('svs-ck',JSON.stringify(ckd));renderChk();};el.appendChild(b);});
+  var el=document.getElementById('chk'),tot=0,done=0;el.innerHTML='';
+  CKG.forEach(function(g){
+    var s=document.createElement('section');s.className='ckg';
+    var h=document.createElement('h3');h.textContent=_t(g[0]);s.appendChild(h);
+    var l=document.createElement('div');l.className='cards ckl';
+    g[1].forEach(function(it){tot++;var on=ckd.indexOf(it[0])>-1;if(on)done++;
+      var b=document.createElement('button');b.type='button';b.className='ck';b.setAttribute('aria-pressed',String(on));
+      b.innerHTML='<span class="bx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>'+_t(it[1])+'</span>';
+      b.onclick=function(){var j=ckd.indexOf(it[0]);if(j>-1)ckd.splice(j,1);else ckd.push(it[0]);ckSave();renderChk();};
+      l.appendChild(b);});
+    s.appendChild(l);el.appendChild(s);});
+  var c=document.getElementById('ckc'),all=done===tot;
+  c.textContent=all?_t('All set. Good luck!'):_t('{n} of {m} done',{n:done,m:tot});c.className='ckc'+(all?' ok':'');
+  document.getElementById('ckb').style.width=(done/tot*100)+'%';
+  var r=document.getElementById('ckr');r.hidden=!done;
 }
+document.getElementById('ckr').onclick=function(){ckd=[];ckSave();renderChk();};
 // Set OPP to the opponent's name once it is announced.
 var rtEnd=0;
 function p2(n){return (n<10?'0':'')+n;}
+
+/* ---- linha do tempo da semana do SvS (cada etapa é clicável e abre dicas) ----
+   Horários relativos ao início da Batalha do Castelo (st): a = início, b = fim, em horas.
+   Dicas: data/site-data.js → timelineTips (por id da etapa). */
+var TLH=36e5,TLS=[
+  {k:'opp', g:0,a:-156,b:-132,w:1,  c:'var(--ice)'},
+  {k:'d1',  g:1,a:-132,b:-108,w:1,  c:'var(--wo)'},
+  {k:'d2',  g:1,a:-108,b:-84, w:1,  c:'var(--wo)'},
+  {k:'d3',  g:1,a:-84, b:-60, w:1,  c:'var(--wo)'},
+  {k:'d4',  g:1,a:-60, b:-36, w:1,  c:'var(--wo)'},
+  {k:'d5',  g:1,a:-36, b:-2,  w:1.4,c:'var(--wo)'},      // último dia da preparação: sex 00:00 → sáb 10:00 UTC (34 h); a Invasão começa logo em seguida
+  {k:'inv1',g:2,a:-2,  b:0,   w:.8, c:'var(--gold)'},    // Invasão 10:00–12:00 UTC
+  {k:'cb',  g:2,a:0,   b:5,   w:1.1,c:'var(--ember)'},   // Batalha do Castelo 12:00–17:00 UTC
+  {k:'inv2',g:2,a:5,   b:10,  w:1,  c:'var(--gold)'}],  // Invasão 17:00–22:00 UTC
+  TLG=[{w:1},{w:5.5},{w:2.9}],TLSEL=null,TLST=0,TLSIG='',TLSTAT={};
+function tlSeg(k){for(var i=0;i<TLS.length;i++)if(TLS[i].k===k)return TLS[i];return null;}
+function tlLbl(s){if(s.k==='opp')return '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="800" font-family="Oswald,sans-serif" letter-spacing=".5" stroke="none">VS</text></svg>';
+  if(s.k==='inv1'||s.k==='inv2')return _t('Invasion');if(s.k==='cb')return _t('Castle Battle');return _t('Day {n}',{n:s.k.slice(1)});}
+function tlTitle(s){if(s.k==='opp')return _t('NEXT OPPONENT');if(s.g===1)return _t('Preparation')+' · '+_t('Day {n}',{n:s.k.slice(1)});return tlLbl(s);}
+function tlState(s,t){var a=TLST+s.a*TLH,b=TLST+s.b*TLH;return t>=b?'Finished':(t>=a?'In progress':'Upcoming');}
+function tlOk(){return LKR==='member'||LKR==='leader'||LKR==='admin';}
+function tlHint(){return tlOk()?_t('Tap a step for tips'):_t('Tips are for State #1343 Discord members. Log in with Discord to see them.');}
+function tlLock(){var el=document.getElementById('tls');if(!el)return;var ok=tlOk();
+  if(!ok&&TLSEL)tlSel(null);
+  Array.prototype.forEach.call(el.querySelectorAll('.tlk'),function(b){b.disabled=!ok;});
+  var h=el.querySelector('.tlhint');if(h)h.textContent=tlHint();}
+function tlBuild(){
+  var el=document.getElementById('tls');if(!el)return;
+  var hd=['',_t('Preparation'),_t('BATTLE PHASE')],h='<div class="tlgr" role="group" aria-label="'+_t('Battle week timeline')+'">';
+  TLG.forEach(function(g,gi){
+    h+='<div class="tlq" style="--w:'+g.w+'"><div class="tlh">'+(hd[gi]||'&nbsp;')+'</div><div class="tlr">';
+    TLS.forEach(function(s){if(s.g!==gi)return;
+      h+='<button type="button" class="tlk" data-s="'+s.k+'" style="--c:'+s.c+';flex-grow:'+s.w+'" aria-expanded="'+(TLSEL===s.k)+'" aria-controls="tlp"><i></i><span>'+tlLbl(s)+'</span></button>';});
+    h+='</div></div>';});
+  h+='</div><p class="tlhint">'+anEsc(tlHint())+'</p><div class="tlp" id="tlp" role="region" aria-live="polite" hidden></div>';
+  el.innerHTML=h;TLSTAT={};tlLock();tlPanel();
+  el.onclick=function(e){var b=e.target.closest('.tlk');if(b){tlSel(b.getAttribute('data-s'));return;}if(e.target.closest('.tlx'))tlSel(null);};}
+function tlSel(k){if(k&&!tlOk())k=null;TLSEL=(k&&k!==TLSEL)?k:null;
+  Array.prototype.forEach.call(document.querySelectorAll('.tlk'),function(b){b.setAttribute('aria-expanded',String(b.getAttribute('data-s')===TLSEL));});
+  tlPanel();}
+function tlFmt(x,z){return new Intl.DateTimeFormat(LLC[LNG],{timeZone:z,weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}).format(x);}
+function tlPanel(){
+  var p=document.getElementById('tlp');if(!p)return;var s=TLSEL&&tlSeg(TLSEL);
+  if(!s){p.hidden=true;p.innerHTML='';TLSIG='';return;}
+  var t=Date.now(),a=TLST+s.a*TLH,b=TLST+s.b*TLH,st=tlState(s,t),d=((window.SITE_DATA||{}).timelineTips||{})[s.k]||{},z=TZ==='auto'?undefined:TZ,when='';
+  try{when='<div>'+anEsc(tlFmt(a,'UTC')+' – '+tlFmt(b,'UTC'))+' UTC</div>'+(TZ==='UTC'?'':'<div>'+anEsc(_t('Your time: {a} – {b}',{a:tlFmt(a,z),b:tlFmt(b,z)}))+'</div>');}catch(e){}
+  var tips=Array.isArray(d.tips)?d.tips:[];
+  function grp(h,a,k){return Array.isArray(a)&&a.length?'<div class="tlh2 '+k+'">'+anEsc(_t(h))+'</div><ul class="tlu tlit">'+a.map(function(x){return '<li>'+anEsc(anTx(x))+'</li>';}).join('')+'</ul>':'';}
+  p.style.setProperty('--c',s.c);
+  p.innerHTML='<div class="tlt"><h3>'+anEsc(tlTitle(s).replace(/<[^>]*>/g,''))+'</h3><span class="nbs '+(st==='Finished'?'go':(st==='In progress'?'wip':''))+'">'+anEsc(_t(st))+'</span><button type="button" class="tlx" aria-label="'+anEsc(_t('Close'))+'">×</button></div>'+
+    '<div class="tlw">'+when+'</div>'+(d.text?'<p class="tls1'+(s.g===1?' tlf':'')+'">'+anEsc(anTx(d.text))+'</p>':'')+
+    grp('Best today',d.best,'b')+grp('Also OK',d.ok,'o')+(tips.length?'<ul class="tlu">'+tips.map(function(x){return '<li>'+anEsc(anTx(x))+'</li>';}).join('')+'</ul>':'');
+  p.hidden=false;TLSIG=TLST+'|'+LNG+'|'+TZ+'|'+TLSEL+'|'+st;}
+function tlTick(t,st){
+  var el=document.getElementById('tls');if(!el)return;
+  if(TLST!==st||el.getAttribute('data-l')!==LNG){TLST=st;el.setAttribute('data-l',LNG);tlBuild();}
+  Array.prototype.forEach.call(el.querySelectorAll('.tlk'),function(b){
+    var s=tlSeg(b.getAttribute('data-s')),a=st+s.a*TLH,e=st+s.b*TLH,f=Math.max(0,Math.min(1,(t-a)/(e-a))),k=t>=e?'done':(t>=a?'cur':'');
+    b.firstChild.style.width=(f*100).toFixed(1)+'%';
+    if(b.getAttribute('data-st')!==k){b.setAttribute('data-st',k);b.classList.toggle('done',k==='done');b.classList.toggle('cur',k==='cur');
+      b.setAttribute('aria-label',tlTitle(s).replace(/<[^>]*>/g,'')+' – '+_t(tlState(s,t)));}});
+  if(TLSEL){var sg=tlSeg(TLSEL),ns=TLST+'|'+LNG+'|'+TZ+'|'+TLSEL+'|'+tlState(sg,t);if(ns!==TLSIG)tlPanel();}
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&TLSEL)tlSel(null);});
+document.addEventListener('click',function(e){if(TLSEL&&e.target.isConnected&&!e.target.closest('#tls'))tlSel(null);});
 function tick(){
   var now=new Date();
   var t=now.getTime(),st=ANCHOR+Math.max(0,Math.floor((t-ANCHOR)/CYC))*CYC;
@@ -334,14 +416,21 @@ function tick(){
   document.getElementById('cd').textContent=(dd?dd+'d ':'')+p2(h)+':'+p2(m)+':'+p2(s%60);
   document.getElementById('bar').style.width=(live?(t-st)/DUR*100:0)+'%';
   document.getElementById('bar').parentNode.style.display=live?'':'none';
-  var od=st-6*864e5,pd=st-5*864e5;
+  var od=st-6.5*864e5,pd=st-5.5*864e5,pe=st-2*36e5; // definição: domingo 00:00 UTC; preparação: segunda 00:00 até sábado 10:00 UTC (a Invasão começa logo depois)
   var cf=function(x){var q=Math.max(0,Math.floor(x/1000)),a=Math.floor(q/86400),b=Math.floor(q%86400/3600),c=Math.floor(q%3600/60);return (a?a+'d ':'')+p2(b)+':'+p2(c)+':'+p2(q%60);};
   var E=function(i,v){document.getElementById(i).textContent=v;};
   var dsx=dfm;
   E('opp',OPP||_t('TBD'));E('od',dsx(od));
   E('odl',_t(OPP?'STATUS':(t<od?'DEFINED IN':'DEFINITION DAY')));E('odc',OPP?_t('Confirmed'):(t<od?cf(od-t):_t('Reached')));
   E('pd',dsx(pd));
-  E('pdl',_t(t<pd?'STARTS IN':(live?'PHASE':'IN PROGRESS · ENDS IN')));E('pdc',t<pd?cf(pd-t):(live?_t('Completed'):cf(st-t)));
+  var NB=function(id,v,c){var e=document.getElementById(id);if(e.textContent!==v)e.textContent=v;var k='nbs'+(c?' '+c:'');if(e.className!==k)e.className=k;};
+  NB('odst',_t(OPP?'Confirmed':(t<od?'Upcoming':'In progress')),OPP?'go':(t<od?'':'wip'));
+  NB('pdst',_t(t<pd?'Upcoming':(t>=pe?'Finished':'In progress')),t<pd?'':(t>=pe?'go':'wip'));
+  NB('cdst',_t(live?'In progress':'Upcoming'),live?'hot':'');
+  document.getElementById('nbcb').classList.toggle('live',live);
+  var pst=st-CYC,tls=(t<pst+10*36e5)?pst:st; // após o fim da Batalha do Castelo, a linha do tempo ainda mostra a Invasão final
+  tlTick(t,tls);
+  E('pdl',_t(t<pd?'STARTS IN':(t>=pe?'PHASE':'IN PROGRESS · ENDS IN')));E('pdc',t<pd?cf(pd-t):(t>=pe?_t('Completed'):cf(pe-t)));
   var r=Math.max(0,Math.ceil((rtEnd-now)/1000));
   document.getElementById('rt').textContent=p2(Math.floor(r/60))+':'+p2(r%60);
 }

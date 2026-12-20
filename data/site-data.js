@@ -149,6 +149,36 @@ window.SITE_DATA = {
   guideInfo: {
   },
 
+  /* ---------- Dicas da linha do tempo da semana do SvS ("Next battle") ----------
+     Cada etapa da barra é clicável e abre estas dicas. Ids: opp (próximo adversário),
+     d1..d5 (dias da preparação; o d5 vai de sexta 00:00 a sábado 10:00 UTC, 34 h), inv1 (Invasão antes da batalha), cb (Batalha do Castelo),
+     inv2 (Invasão depois da batalha). "text" = frase de abertura (nos dias d1–d4 é só o foco do dia, mostrado em caixa alta); "tips" = lista de dicas; "best" = itens a usar neste dia (✅) e "ok" = itens que também servem (OK), nos dias de preparação.
+     Textos: string em inglês (já traduzida se estiver igual ao que está aqui) ou { en: "...", pt: "...", ... }. */
+  timelineTips: {
+    opp:  { text: "The opponent state for this SvS is revealed today.",
+            tips: ["Watch the announcements and our Discord for the matchup.", "Read the Full guide so you know the plan before Preparation starts."] },
+    d1:   { text: "Construction",
+            best: ["Fire Crystals", "Refined Fire Crystals", "Construction speedups"],
+            ok: ["Fire Crystal shards", "Research speedups", "Expert skills", "Chief Charms"] },
+    d2:   { text: "Research",
+            best: ["Research speedups", "Fire Crystal shards", "Hero shards", "Wheel", "Gathering", "Expert skills", "Expert sigils", "Knowledge"],
+            ok: ["Fire Crystals", "Refined Fire Crystals", "Construction speedups"] },
+    d3:   { text: "Hero development",
+            best: ["Beast"],
+            ok: ["Hero shards", "Wheel", "Expert skills", "Expert sigils", "Knowledge", "Pets advance", "Chief Charms"] },
+    d4:   { text: "Troop training",
+            best: ["Training speedups", "Chief Charms"],
+            ok: ["Widget gear", "Mithril", "Essence Stones"] },
+    d5:   { best: ["Pets advance", "Chief Gear", "Widget gear", "Mithril", "Essence Stones"],
+            ok: ["Fire Crystals", "Refined Fire Crystals", "Fire Crystal shards", "Construction speedups", "Training speedups", "Research speedups", "Expert skills"] },
+    inv1: { text: "The Invasion starts two hours before the Castle Battle.",
+            tips: ["Be online and in Discord, ready for the rally calls.", "Keep your troops healed and your marches ready.", "If you will not be active during the battle, turn on a 24-hour shield that lasts the whole battle."] },
+    cb:   { text: "Castle Battle",
+            tips: ["Follow the rally calls and your role in My rally or the Full guide.", "Use your joiner heroes and keep to the troop ratio.", "If you will not be active during the battle, turn on a 24-hour shield that lasts the whole battle."] },
+    inv2: { text: "The Invasion continues after the Castle Battle.",
+            tips: ["Heal and refill your marches between fights.", "If you will not be active during the battle, turn on a 24-hour shield that lasts the whole battle."] }
+  },
+
   /* ---------- Eventos especiais ----------
      O botão de eventos especiais (ao lado do calendário) só aparece se houver
      um evento acontecendo agora ou começando em até "showDaysBefore" dias.

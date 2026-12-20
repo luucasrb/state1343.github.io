@@ -28,7 +28,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Oswald:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261218q">
+<link rel="stylesheet" href="css/styles.css?v=20261218y">
 <link rel="preload" as="image" href="img/hero-1.webp" fetchpriority="high">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
@@ -143,30 +143,30 @@
 <h2>Next battle</h2>
 <p class="lead">All times are UTC, the same as the in-game clock.</p>
 <div class="nbal" id="nbal" data-dyn role="status" aria-live="polite"></div>
-<div class="teams">
-<div class="team" style="--c:var(--ice)">
-<div class="lab">NEXT OPPONENT</div><div class="big" id="opp" data-dyn>TBD</div>
-<div class="lab" id="odl" data-dyn style="margin-top:14px">DEFINED IN</div><div class="big" id="odc" data-dyn>--</div>
-<div class="note" style="margin:8px 0 0" data-ih>Defined on <b id="od">--</b> (UTC)</div>
-</div>
-</div>
-<div class="teams" style="margin-top:14px">
-<div class="team" style="--c:var(--wo)">
-<div class="lab"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>PREPARATION PHASE</div>
-<div class="lab" id="pdl" data-dyn style="margin-top:14px">STARTS IN</div><div class="big" id="pdc" data-dyn>--</div>
-<div class="note" style="margin:8px 0 0" data-ih>Starts on <b id="pd">--</b> (UTC)</div>
-</div>
-<div class="team" style="--c:var(--gold)">
-<div class="lab"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l11 11M12.5 17.5l5-5M15 15l4 4M20 4L9 15M11.5 17.5l-5-5M9 15l-4 4"/></svg>BATTLE PHASE</div>
-<div class="lab" id="cdl" data-dyn style="margin-top:14px">STARTS IN</div><div class="big" id="cd" data-dyn>--</div>
+<div class="nbg">
+<article class="nbc" style="--c:var(--ice)">
+<div class="nbh"><span class="nbi" aria-hidden="true"><svg viewBox="0 0 24 24"><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="800" font-family="Oswald,sans-serif" letter-spacing=".5" stroke="none">VS</text></svg></span><div class="lab">NEXT OPPONENT</div><span class="nbs" id="odst" data-dyn></span></div>
+<div class="big" id="opp" data-dyn>TBD</div>
+<div class="nbm"><span class="lab" id="odl" data-dyn>DEFINED IN</span><b class="nbv" id="odc" data-dyn>--</b></div>
+<div class="note" data-ih>Defined on <b id="od">--</b> (UTC)</div>
+</article>
+<article class="nbc" style="--c:var(--wo)">
+<div class="nbh"><span class="nbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><div class="lab">PREPARATION PHASE</div><span class="nbs" id="pdst" data-dyn></span></div>
+<div class="nbm"><span class="lab" id="pdl" data-dyn>STARTS IN</span><div class="big" id="pdc" data-dyn>--</div></div>
+<div class="note" data-ih>Starts on <b id="pd">--</b> (UTC)</div>
+</article>
+<article class="nbc" id="nbcb" style="--c:var(--gold)">
+<div class="nbh"><span class="nbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4l11 11M12.5 17.5l5-5M15 15l4 4M20 4L9 15M11.5 17.5l-5-5M9 15l-4 4"/></svg></span><div class="lab">BATTLE PHASE</div><span class="nbs" id="cdst" data-dyn></span></div>
+<div class="nbm"><span class="lab" id="cdl" data-dyn>STARTS IN</span><div class="big" id="cd" data-dyn>--</div></div>
 <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-<div class="note" style="margin:8px 0 0" data-ih>Next battle: <b id="nb">--</b> · 12:00–17:00 UTC</div>
-<div class="note" style="margin:2px 0 0" id="loc" data-dyn></div>
-
+<div class="note" data-ih>Next battle: <b id="nb">--</b> · 12:00–17:00 UTC</div>
+<div class="note" id="loc" data-dyn></div>
+</article>
 </div>
-</div>
-<h2 style="margin-top:18px">Pre-battle checklist</h2>
-<div class="cards" id="chk" data-dyn></div>
+<div class="tls" id="tls" data-dyn></div>
+<div class="ckh"><h2>Pre-battle checklist</h2><div class="ckp"><span class="ckc" id="ckc" data-dyn role="status"></span><button type="button" class="ckr" id="ckr" data-dyn>Reset</button></div></div>
+<div class="ckbar" aria-hidden="true"><i id="ckb"></i></div>
+<div id="chk" data-dyn></div>
 <p class="note">Your checklist is saved on this device.</p>
 </section>
 </main>
@@ -178,8 +178,8 @@
 <div class="stx-fr" id="stxf" hidden><iframe title="State 1343 stats on Whiteout Stats" data-src="https://whiteoutstats.com/state/1343" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe></div>
 </section>
 <footer class="ft"><div class="ft-in"><p class="ft-ab">State #1343 (State 1343 · WOS 1343 · S1343) in Whiteout Survival (WOS): SvS Castle Battle guide, rally times, alliances and state events.</p>© 2026 State #1343. All rights reserved.<p class="ft-dc">Whiteout Survival and its images are the property of Century Games. Some images on this site come from Century Games’ public media library and are used for non-commercial purposes only. This is an unofficial fan site, not affiliated with or endorsed by Century Games.</p></div></footer>
-<script src="data/site-data.js?v=20261218q"></script>
-<script src="js/i18n.js?v=20261218q"></script>
-<script src="js/content.js?v=20261218q" data-load="js/app.js?v=20261218q js/auth.js?v=20261218q"></script>
+<script src="data/site-data.js?v=20261218y"></script>
+<script src="js/i18n.js?v=20261218y"></script>
+<script src="js/content.js?v=20261218y" data-load="js/app.js?v=20261218y js/auth.js?v=20261218y"></script>
 </body>
 </html>

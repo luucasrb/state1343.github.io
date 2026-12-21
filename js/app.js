@@ -9,8 +9,9 @@ var SPT={
 fdt:{tab:'FDT',name:'Frostdragon Tyrant',c:'#4FB3F5',i:'<path d="M12 2.5v19M4 7.2l16 9.6M20 7.2 4 16.8M9.6 4.2 12 6.4l2.4-2.2M9.6 19.8 12 17.6l2.4 2.2"/>'},
 cb:{tab:'Castle Battle',name:'Castle Battle',c:'#F4BE4C',gen:1,i:'<path d="M4 21V8.5l2.6 2V6l2.5 2V4h5.8v4l2.5-2v4.5l2.6-2V21z"/><path d="M10 21v-5h4v5"/>'},
 tal:{tab:'TAL',name:'Tundra Arms League',c:'#E5602D',i:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M12 8v6M9 11h6"/>'},
-transfer:{tab:'Transfer',name:'State Transfer',c:'#2DBE8C',i:'<path d="M4 8h14l-3.2-3.2M20 16H6l3.2 3.2"/>'}},
-SPO=['fdt','cb','tal','transfer'],SPA=null,CBI=null,CBW=3,CBP={};
+transfer:{tab:'Transfer',name:'State Transfer',c:'#2DBE8C',i:'<path d="M4 8h14l-3.2-3.2M20 16H6l3.2 3.2"/>'},
+winter:{tab:'Winter',name:'Winter Festivities',c:'#E5484D',i:'<path d="M12 3l5 6h-3l4 5H6l4-5H7zM12 14v7"/>'}},
+SPO=['fdt','cb','winter','tal','transfer'],SPA=null,CBI=null,CBW=3,CBP={};
 var EVT={bt:{o:[0],name:'Bear Trap',tab:'Bear Trap',n:2,a:Date.UTC(2026,11,14),lock:false,c:'#F2A33A'},fb:{o:[0],name:'Foundry Battle',tab:'Foundry',n:14,a:Date.UTC(2026,11,13),lock:false,c:'#F0583E'},cj:{o:[0,2],name:'Crazy Joe',tab:'Crazy Joe',n:14,a:Date.UTC(2026,11,15),lock:false,c:'#A66CFF'},cc:{o:[0],name:'Canyon Clash',tab:'Canyon',n:28,a:Date.UTC(2026,11,26),lock:false,c:'#3FB6E8'}};
 if(!SD||typeof SD!=='object'){SDERR.push('the file was not loaded or has a syntax error');SD={};}
 (function(){
@@ -46,7 +47,7 @@ if(!SD||typeof SD!=='object'){SDERR.push('the file was not loaded or has a synta
     var w='specialEvents.list['+i+']',nm=String(ev&&ev.name||'').trim(),st=sdStamp(ev&&ev.start,w+'.start');
     if(!nm){SDERR.push(w+'.name');return;}if(!st)return;
     var ty=String(ev.type||'').toLowerCase();
-    if(!SPT[ty]||SPT[ty].gen){SDERR.push(w+'.type (use "fdt", "tal" or "transfer")');return;}
+    if(!SPT[ty]||SPT[ty].gen){SDERR.push(w+'.type (use "fdt", "tal", "winter" or "transfer")');return;}
     var o={name:nm,ty:ty,s:st.t,e:0,text:String(ev.text||''),ph:[],dOnly:false,tr:!!ev.transfer,al:0};
     if(Array.isArray(ev.phases)&&ev.phases.length){
       var c=st.t;ev.phases.forEach(function(p,j){

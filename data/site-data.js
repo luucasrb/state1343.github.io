@@ -224,6 +224,29 @@ window.SITE_DATA = {
           { name: "Battlefield Opens",   hours: 7,  alert: "all", text: "The battlefield is open. Today is the day of the battle." }
         ]
       },
+      /* Evento de Natal "Winter Festivities" (type "winter"): uma entrada por atividade, cada uma vira um bloco na aba "Winter".
+         Datas em UTC (só data = o dia inteiro). Fonte: notas de atualização de 21/12/2026 (outof.games), não oficial; confira no jogo.
+         Para remover a aba depois do evento, basta apagar estas entradas (ou deixar: elas somem sozinhas ao terminar). */
+      { type: "winter", name: "Winter Festivities", start: "2026-12-22", end: "2026-12-28", alert: 24,
+        text: "The Christmas event. Dates and details come from the pre-release patch notes and may change." },
+      { type: "winter", name: "Penguin Park", start: "2026-12-22", end: "2026-12-28", alert: 24,
+        text: "Earn Ice Orbs from event missions and drop them down the board to win Penguin Coins. Unused Ice Orbs become a Secured Resource Supply Chest when the event ends." },
+      { type: "winter", name: "Ice Bomb Frenzy", start: "2026-12-22", end: "2026-12-28", alert: 24,
+        text: "A penguin-themed game in the tundra. Check the in-game event page for the rules." },
+      { type: "winter", name: "Lost Loot", start: "2026-12-23", end: "2026-12-25", alert: 24,
+        text: "Dig up hidden treasures with Snow Shovels and return the lost items to their owners. Starts one day later than the rest of the event." },
+      { type: "winter", name: "Penguin Shop", start: "2026-12-22", end: "2026-12-29", alert: 24,
+        text: "Exchange Penguin Coins for rewards, including skins. It runs one day longer than the event, and unused coins turn into Meat, so spend them in time." },
+      { type: "winter", name: "Chiefs of Wintertide", start: "2026-12-22", end: "2026-12-28", alert: 24,
+        text: "Reach the target points to get a guaranteed Permanent Name Card. Ranking rewards stay the same." },
+      { type: "winter", name: "Christmas Symphony", start: "2026-12-22", end: "2026-12-28", alert: 24,
+        text: "Complete missions on the board. A full row or column unlocks a Stage Chest, and finishing every mission earns the Christmas Treasure. Unclaimed rewards are sent by mail after the event." },
+      { type: "winter", name: "Find the Santa", start: "2026-12-22", end: "2026-12-28", alert: 24,
+        text: "A traveler visits your city with gifts. Find him to get a surprise gift, up to 3 per day." },
+      { type: "winter", name: "Holiday Greetings", start: "2026-12-22", end: "2026-12-28", alert: 24,
+        text: "Share your warmest wishes in the festive spirit of the Wintertide Celebrations." },
+      { type: "winter", name: "Top-up Benefits", start: "2026-12-22", end: "2026-12-28", alert: 24,
+        text: "Accumulate Top Up Points to earn special rewards." },
       {
         type: "transfer",
         name: "State Transfer",
